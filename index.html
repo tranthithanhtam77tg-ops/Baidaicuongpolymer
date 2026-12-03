@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HÓA HỌC 12 - BÀI 13: VẬT LIỆU POLYMER (KNTT)</title>
+    <style>
+        /* =====================================================================
+           1. BIẾN MÀU SẮC, TỶ LỆ CỠ CHỮ & THIẾT LẬP CƠ BẢN
+           ===================================================================== */
+        :root {
+            --sidebar-bg: #403e91;
+            --sidebar-active: #534fa8;
+            --sidebar-hover: #4e4ba0;
+            --bg-main: #f3f2fa;
+            --card-bg: #ffffff;
+            --primary-text: #2d3436;
+            --secondary-text: #4a5568;
+            --accent-purple: #6c5ce7;
+            --accent-orange: #f39c12;
+            --accent-orange-hover: #e67e22;
+            --accent-teal: #05c46b;
+            --accent-red: #ea2027;
+            --accent-blue: #0984e3;
+            --border-color: #dfe6e9;
+            --badge-bg: #e0dbf5;
+            --badge-text: #5f27cd;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 15px 35px rgba(0, 0, 0, 0.12);
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --error-color: #e74c3c;
+            --ui-scale: 1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, 'Noto Sans', sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--primary-text);
+            display: flex;
+            font-size: 16px;
+        }
+
+        button, input, textarea, select { font-family: inherit; }
+
+        sub, sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sub { bottom: -0.25em; }
+        sup { top: -0.42em; }
+
+        /* =====================================================================
+           2. SIDEBAR BÊN TRÁI (330px, #403e91)
+           ===================================================================== */
+        .sidebar {
+            width: 330px;
+            background-color: var(--sidebar-bg);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+            transition: transform 0.25s ease, width 0.25s ease, padding 0.25s ease;
+            z-index: 40;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+            border-right: none;
+        }
+
+        .subject-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .subject-logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #00cec9, #6c5ce7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+            flex-shrink: 0;
+        }
+
+        .subject-title-container { display: flex; flex-direction: column; min-width: 0; }
+        .subject-title { font-size: 1.32rem; font-weight: 900; letter-spacing: 0.8px; }
+        .subject-subtitle { font-size: 0.84rem; color: #e0e6ed; margin-top: 2px; line-height: 1.35; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 7px; flex-grow: 1; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.98rem;
+            user-select: none;
+        }
+
+        .nav-item:hover { background-color: var(--sidebar-hover); color: #ffffff; }
+        .nav-item.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: inset 4px 0 0 #ffffff; }
+        .nav-icon { font-size: 1.18rem; width: 24px; text-align: center; flex-shrink: 0; }
+
+        .practice-submenu {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-left: 12px;
+            margin-top: 2px;
+            border-left: 2px solid rgba(255, 255, 255, 0.2);
+            padding-left: 10px;
+        }
+
+        .sub-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 11px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            gap: 8px;
+        }
+
+        .sub-item:hover { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
+        .sub-item.active { background-color: rgba(255, 255, 255, 0.18); color: #ffffff; font-weight: 800; border-left: 3px solid var(--accent-orange); }
+
+        .sub-badge {
+            background-color: rgba(255, 255, 255, 0.24);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .question-dots {
+            display: none;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+            margin: 4px 0 8px 0;
+            padding: 8px;
+            background-color: rgba(0, 0, 0, 0.22);
+            border-radius: 8px;
+        }
+
+        .dot-btn {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            height: 32px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .dot-btn:hover { background-color: rgba(255, 255, 255, 0.35); transform: scale(1.06); }
+        .dot-btn.correct { background-color: var(--success-color) !important; color: #ffffff !important; border-color: var(--success-color) !important; }
+        .dot-btn.partial { background-color: var(--warning-color) !important; color: #ffffff !important; border-color: var(--warning-color) !important; }
+        .dot-btn.wrong { background-color: var(--error-color) !important; color: #ffffff !important; border-color: var(--error-color) !important; }
+        .dot-btn.active { outline: 2.5px solid #ffffff; outline-offset: 1px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); font-weight: 900; }
+
+        .sidebar-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+
+        .btn-reset {
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.92);
+            border: 1.5px dashed rgba(255, 255, 255, 0.45);
+            width: 100%;
+            padding: 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover { color: #ffffff; border-color: #ffffff; background-color: rgba(255, 255, 255, 0.12); }
+
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 35; }
+
+        /* =====================================================================
+           3. KHÔNG GIAN CHÍNH & THANH HEADER ĐIỀU KHIỂN MÁY CHIẾU
+           ===================================================================== */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-main);
+            overflow-y: auto;
+            position: relative;
+            min-width: 0;
+        }
+
+        .teacher-banner {
+            background-color: #ffe8cc;
+            border-bottom: 2.5px solid #f39c12;
+            color: #9c4a00;
+            padding: 9px 24px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .content-header {
+            background-color: var(--card-bg);
+            padding: 11px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1.5px solid var(--border-color);
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+        .btn-toggle-sidebar {
+            background: #f1f2f6;
+            color: var(--sidebar-bg);
+            border: 1.5px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-toggle-sidebar:hover { background: var(--sidebar-bg); color: #ffffff; border-color: var(--sidebar-bg); }
+        .content-header h2 { font-size: 1.18rem; color: #2c3e50; font-weight: 800; line-height: 1.25; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .display-toolbar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f2f6;
+            padding: 4px 5px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-color);
+        }
+
+        .font-ctrl-btn {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-weight: 800;
+            font-size: 0.86rem;
+            cursor: pointer;
+            min-width: 36px;
+            transition: all 0.15s;
+        }
+
+        .font-ctrl-btn:hover { border-color: var(--sidebar-bg); color: var(--sidebar-bg); background: #eef0ff; }
+
+        .font-scale-readout {
+            background: transparent;
+            border: none;
+            color: var(--sidebar-bg);
+            font-weight: 900;
+            font-size: 0.86rem;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .font-scale-readout:hover { background: #e0dbf5; }
+
+        .btn-projector {
+            background: linear-gradient(135deg, #403e91, #6c5ce7);
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 10px rgba(64, 62, 145, 0.28);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-projector:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(64, 62, 145, 0.4); }
+        .btn-projector.active { background: linear-gradient(135deg, #e67e22, #d35400); box-shadow: 0 3px 12px rgba(230, 126, 34, 0.45); }
+
+        .btn-sound-toggle {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .btn-sound-toggle:hover { border-color: var(--sidebar-bg); background: #f1f2f6; }
+        .btn-sound-toggle.muted { background: #ffeef0; border-color: var(--error-color); color: var(--error-color); }
+
+        .header-progress {
+            background-color: #f1f2f6;
+            color: #2c3e50;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .header-score {
+            background: #e3f7eb;
+            color: #157347;
+            border: 1.5px solid #a5e3bd;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        .view-pane { display: none; padding: 22px 28px; flex-grow: 1; }
+        .view-pane.active { display: flex; flex-direction: column; }
+
+        /* =====================================================================
+           4. TRANG CHỦ (HOME VIEW)
+           ===================================================================== */
+        .home-view {
+            max-width: 1100px;
+            width: 100%;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 8px 4px;
+        }
+
+        .home-logo-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .home-logo { font-size: 3rem; }
+
+        .home-badge {
+            background-color: var(--badge-bg);
+            color: var(--sidebar-bg);
+            padding: 6px 16px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .home-title {
+            font-size: calc(2.15rem * var(--ui-scale));
+            font-weight: 900;
+            color: #0077b6;
+            line-height: 1.24;
+        }
+
+        .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+
+        .home-info-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 22px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .home-info-card h3 { color: var(--sidebar-bg); font-size: calc(1.15rem * var(--ui-scale)); margin-bottom: 10px; font-weight: 800; }
+        .home-info-card ul { padding-left: 22px; line-height: 1.72; color: var(--secondary-text); font-size: calc(1.02rem * var(--ui-scale)); }
+        .home-info-card li { margin-bottom: 6px; }
+
+        .home-warmup {
+            background: #fff9f0;
+            border: 2px solid #f6b93b;
+            border-left: 6px solid #f39c12;
+            border-radius: 14px;
+            padding: 18px 22px;
+        }
+
+        .home-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+
+        .btn-primary-lg {
+            background: linear-gradient(135deg, var(--accent-purple), #5f27cd);
+            color: #ffffff;
+            border: none;
+            padding: 14px 30px;
+            font-size: calc(1.06rem * var(--ui-scale));
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-primary-lg:hover { transform: translateY(-2px); }
+
+        .btn-orange-lg {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: #ffffff;
+            border: none;
+            padding: 14px 26px;
+            font-size: calc(1.06rem * var(--ui-scale));
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(243, 156, 18, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-orange-lg:hover { transform: translateY(-2px); }
+
+        /* =====================================================================
+           5. KHÔNG GIAN BÀI HỌC (5 SLIDE + ĐỒNG HỒ + MÔ PHỎNG SVG)
+           ===================================================================== */
+        .slideshow-container {
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            border-radius: 18px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            flex-grow: 1;
+            min-height: 540px;
+            border: 1.5px solid var(--border-color);
+        }
+
+        .slideshow-header {
+            background-color: var(--sidebar-bg);
+            padding: 12px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: #ffffff;
+            flex-wrap: wrap;
+        }
+
+        .slideshow-title { font-weight: 800; font-size: 1.04rem; }
+        .slideshow-controls-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .btn-speak-slide {
+            background-color: var(--accent-purple);
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-speak-slide:hover { background-color: #5f27cd; }
+
+        .slideshow-index {
+            background-color: rgba(255, 255, 255, 0.22);
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        .slide-timer-bar {
+            background-color: #f8f9fa;
+            border-bottom: 1.5px solid var(--border-color);
+            padding: 8px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .timer-display-group { display: flex; align-items: center; gap: 10px; }
+
+        .timer-clock {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.38rem;
+            font-weight: 900;
+            color: #2c3e50;
+            background-color: #ffffff;
+            border: 1.5px solid var(--border-color);
+            padding: 3px 12px;
+            border-radius: 7px;
+            min-width: 86px;
+            text-align: center;
+        }
+
+        .timer-clock.warning {
+            color: #d63031;
+            background-color: #ffeef0;
+            border-color: #d63031;
+            animation: blinker 1s linear infinite;
+        }
+
+        @keyframes blinker { 50% { opacity: 0.35; } }
+
+        .timer-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+        .timer-preset-btn, .timer-btn {
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            color: #2c3e50;
+            padding: 5px 11px;
+            border-radius: 7px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .timer-preset-btn:hover, .timer-btn:hover { border-color: var(--sidebar-bg); color: var(--sidebar-bg); }
+        .timer-btn-start { background-color: var(--accent-purple); color: #ffffff; border-color: var(--accent-purple); }
+        .timer-btn-start:hover { background-color: #5f27cd; color: #ffffff; }
+
+        .slide-workspace {
+            padding: 24px 32px;
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-content { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.35s ease; }
+        .slide-content.active-slide { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-title {
+            font-size: calc(1.64rem * var(--ui-scale));
+            font-weight: 900;
+            color: var(--sidebar-bg);
+            border-bottom: 3.5px solid var(--accent-orange);
+            padding-bottom: 6px;
+            align-self: flex-start;
+        }
+
+        .slide-body {
+            font-size: calc(1.03rem * var(--ui-scale));
+            color: var(--primary-text);
+            line-height: 1.68;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .slide-body ul, .slide-body ol { padding-left: 24px; }
+        .slide-body li { margin-bottom: 6px; }
+
+        .sgk-box {
+            background: #f5f3ff;
+            border: 1.5px solid #d6ccff;
+            border-left: 5px solid var(--sidebar-bg);
+            border-radius: 12px;
+            padding: 15px 18px;
+        }
+
+        .sgk-box.exp { background: #eef7ff; border-color: #b8dcff; border-left-color: #0984e3; }
+        .sgk-box.know { background: #fff9eb; border-color: #fbd38d; border-left-color: #f39c12; }
+        .sgk-box.green { background: #edfbf2; border-color: #a5e3bd; border-left-color: #05c46b; }
+
+        .sgk-box-title { font-weight: 800; color: var(--sidebar-bg); margin-bottom: 8px; font-size: calc(1.08rem * var(--ui-scale)); }
+        .sgk-box.exp .sgk-box-title { color: #0652dd; }
+        .sgk-box.know .sgk-box-title { color: #b75b00; }
+        .sgk-box.green .sgk-box-title { color: #116b3b; }
+
+        .btn-reveal-sgk {
+            margin-top: 10px;
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: calc(0.9rem * var(--ui-scale));
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reveal-sgk:hover { background: var(--accent-purple); }
+
+        .sgk-answer-panel {
+            display: none;
+            margin-top: 10px;
+            background: #ffffff;
+            border: 1.5px dashed #6c5ce7;
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #1e293b;
+        }
+
+        .sgk-answer-panel.open { display: block; }
+
+        .slide-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+        .slide-three-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        .slide-five-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+
+        .mini-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.94em;
+        }
+
+        .formula-pill {
+            display: inline-block;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 3px 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 3px 4px 0 0;
+        }
+
+        .slideshow-footer {
+            background-color: #f8f9fa;
+            border-top: 1.5px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .slide-nav-btn {
+            background-color: #ffffff;
+            border: 1.5px solid var(--border-color);
+            color: #2c3e50;
+            padding: 9px 18px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .slide-nav-btn:hover { background-color: #eef0ff; border-color: var(--sidebar-bg); color: var(--sidebar-bg); }
+        .slide-progress-wrapper { flex-grow: 1; display: flex; align-items: center; }
+
+        .slide-progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #dfe6e9;
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .slide-progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+
+        /* PHÒNG TƯƠNG TÁC TRỰC QUAN (SLIDE 5) */
+        .simulation-container { border: 2px solid #cbd5e1; border-radius: 14px; padding: 16px; background-color: #f8fafc; }
+        .sim-btn-group { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; justify-content: center; }
+
+        .btn-sim-option {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: calc(0.94rem * var(--ui-scale));
+        }
+
+        .btn-sim-option.active {
+            background-color: var(--sidebar-bg);
+            color: #ffffff;
+            border-color: var(--sidebar-bg);
+            box-shadow: 0 4px 10px rgba(64, 62, 145, 0.25);
+        }
+
+        .sim-visual-box {
+            min-height: 300px;
+            background: linear-gradient(180deg, #1e293b, #0f172a);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 16px;
+            color: #ffffff;
+        }
+
+        .sim-action-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 12px; }
+
+        .btn-sim-step {
+            background: var(--accent-orange);
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: calc(0.92rem * var(--ui-scale));
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-sim-step:hover { background: var(--accent-orange-hover); }
+        .btn-sim-step.active-step { background: var(--accent-teal); box-shadow: 0 0 0 2px #1e293b; }
+
+        .sim-desc-box {
+            margin-top: 12px;
+            font-size: calc(1.02rem * var(--ui-scale));
+            line-height: 1.65;
+            background-color: #fff9f1;
+            border-left: 5px solid var(--accent-orange);
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: #1e293b;
+        }
+
+        .classify-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid #475569;
+            border-radius: 14px;
+            padding: 18px 22px;
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+        }
+
+        .classify-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .classify-btn {
+            background: #ffffff;
+            color: #1e293b;
+            border: 2px solid #cbd5e1;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.96rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .classify-btn:hover { border-color: #fde047; background: #fef9c3; transform: translateY(-1px); }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* =====================================================================
+           6. HỆ THỐNG TỪ KHÓA (8 THẺ LẬT 3D)
+           ===================================================================== */
+        .keyword-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; perspective: 1000px; }
+        .keyword-card { background-color: transparent; min-height: 230px; cursor: pointer; }
+
+        .keyword-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 230px;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            box-shadow: var(--shadow);
+            border-radius: 15px;
+        }
+
+        .keyword-card.flipped .keyword-inner { transform: rotateY(180deg); }
+
+        .keyword-front, .keyword-back {
+            position: absolute;
+            inset: 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .keyword-front { background-color: #ffffff; color: #2c3e50; border: 1.5px solid var(--border-color); border-left: 6px solid var(--sidebar-bg); }
+        .keyword-symbol { font-size: 2.35rem; margin-bottom: 8px; }
+        .keyword-front h3 { font-size: calc(1.2rem * var(--ui-scale)); color: var(--sidebar-bg); margin-bottom: 6px; font-weight: 800; }
+        .keyword-hint { font-size: 0.84rem; color: #64748b; font-style: italic; }
+
+        .keyword-back {
+            background: linear-gradient(135deg, var(--sidebar-bg), var(--sidebar-active));
+            color: #ffffff;
+            transform: rotateY(180deg);
+            text-align: left;
+            align-items: flex-start;
+            line-height: 1.56;
+            font-size: calc(0.98rem * var(--ui-scale));
+            overflow-y: auto;
+        }
+
+        .keyword-back h3 { font-size: calc(1.08rem * var(--ui-scale)); color: #ffd166; margin-bottom: 6px; }
+
+        /* =====================================================================
+           7. KHÔNG GIAN LUYỆN TẬP CHUẨN ĐỀ THI TỐT NGHIỆP THPT 2025
+           ===================================================================== */
+        .practice-layout { display: flex; flex-direction: column; gap: 20px; flex-grow: 1; }
+
+        @media (min-width: 960px) {
+            .practice-layout.has-table {
+                display: grid;
+                grid-template-columns: 1.05fr 1fr;
+                gap: 22px;
+                align-items: start;
+            }
+        }
+
+        .data-box {
+            background-color: #fff9f1;
+            border: 1.5px solid #ffd8a8;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .data-box-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .data-title { font-weight: 800; color: #2c3e50; font-size: calc(1.08rem * var(--ui-scale)); }
+
+        .btn-zoom-table {
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            border: none;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-zoom-table:hover { background: var(--accent-purple); }
+        .data-table-container { overflow-x: auto; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: calc(0.94rem * var(--ui-scale));
+            background: #ffffff;
+        }
+
+        .data-table th {
+            background-color: var(--sidebar-bg);
+            color: #ffffff;
+            font-weight: 800;
+            padding: 10px 8px;
+            border: 1.5px solid #cbd5e1;
+        }
+
+        .data-table td {
+            border: 1.5px solid #cbd5e1;
+            padding: 8px 9px;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+
+        .data-source { font-size: 0.84rem; color: #64748b; text-align: right; font-style: italic; }
+
+        .question-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 26px 30px;
+            box-shadow: var(--shadow);
+            border: 1.5px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-grow: 1;
+        }
+
+        .question-top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .question-badge {
+            background-color: var(--badge-bg);
+            color: var(--badge-text);
+            padding: 6px 16px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .keyword-toggle {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 8px;
+            background: #eef2ff;
+            border: 1.5px solid #6366f1;
+            color: #3730a3;
+            padding: 3px 11px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.72em;
+            font-weight: 800;
+            vertical-align: middle;
+            transition: all 0.2s;
+        }
+
+        .keyword-toggle:hover { background: #e0e7ff; }
+        .keyword-toggle[aria-pressed="true"] { background: #fde68a; border-color: #d97706; color: #78350f; }
+
+        .question-text { font-size: calc(1.26rem * var(--ui-scale)); font-weight: 700; color: #1e293b; line-height: 1.62; }
+        .practice-mark { background: #ffec9b; color: #382500; font-weight: 800; border-radius: 4px; padding: 0 4px; }
+        .practice-mark-ok { background: #a5e3bd; color: #123b28; font-weight: 800; border-radius: 4px; padding: 0 4px; }
+        .practice-mark-err { background: #ffd9df; color: #67141c; font-weight: 800; border-radius: 4px; padding: 0 4px; }
+
+        .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 6px 0; }
+
+        .choice-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            padding: 14px 18px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: calc(1.08rem * var(--ui-scale));
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.48;
+        }
+
+        .choice-btn:hover { border-color: var(--sidebar-bg); background-color: #f8f9ff; }
+        .choice-btn.selected { background-color: #eeeaff; border-color: var(--sidebar-active); color: var(--sidebar-active); }
+        .choice-btn.revealed-correct { border: 2.5px solid #157347 !important; background: #e3f7eb !important; color: #0f4c2e !important; }
+        .choice-btn.revealed-wrong { border: 2.5px solid #c0392b !important; background: #fff0f1 !important; color: #7a141e !important; }
+
+        .choice-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f1f2f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+
+        .choice-btn.selected .choice-letter { background-color: var(--sidebar-active); color: #ffffff; }
+        .choice-btn.revealed-correct .choice-letter { background-color: #157347; color: #ffffff; }
+        .choice-btn.revealed-wrong .choice-letter { background-color: #c0392b; color: #ffffff; }
+
+        .tf-list { display: none; flex-direction: column; gap: 12px; }
+
+        .tf-statement-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            flex-wrap: wrap;
+        }
+
+        .tf-statement-row.row-correct { background: #e3f7eb; border-color: #157347; }
+        .tf-statement-row.row-wrong { background: #fff0f1; border-color: #c0392b; }
+
+        .tf-statement-main { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+        .tf-statement-text { font-size: calc(1.05rem * var(--ui-scale)); line-height: 1.55; font-weight: 600; color: #1e293b; }
+
+        .tf-inline-explain {
+            font-size: calc(0.92rem * var(--ui-scale));
+            line-height: 1.5;
+            padding: 7px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            border-left: 4px solid #64748b;
+            color: #1e293b;
+        }
+        .row-correct .tf-inline-explain { border-left-color: #157347; color: #0f4c2e; }
+        .row-wrong .tf-inline-explain { border-left-color: #c0392b; color: #7a141e; }
+
+        .tf-btn-pair { display: flex; gap: 8px; flex-shrink: 0; }
+
+        .tf-opt-btn {
+            min-width: 84px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            border: 2px solid #94a3b8;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: 800;
+            font-size: calc(0.96rem * var(--ui-scale));
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tf-opt-btn:hover { border-color: var(--sidebar-bg); background: #eef0ff; }
+        .tf-opt-btn.chosen-true { background: #0d9488; border-color: #0f766e; color: #ffffff; }
+        .tf-opt-btn.chosen-false { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+
+        .tf-submit-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+        .tf-rule-note { font-size: 0.88rem; color: #475569; font-weight: 600; }
+
+        .short-answer-container { display: none; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+        .answer-label { font-size: calc(1.12rem * var(--ui-scale)); font-weight: 800; color: #1e293b; }
+
+        .number-answer {
+            width: 195px;
+            padding: 12px 16px;
+            border: 2.5px solid #94a3b8;
+            border-radius: 10px;
+            font-size: calc(1.28rem * var(--ui-scale));
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 1.5px;
+            outline: none;
+        }
+
+        .number-answer:focus { border-color: var(--sidebar-bg); box-shadow: 0 0 0 3px rgba(64, 62, 145, 0.2); }
+
+        .btn-confirm {
+            background-color: var(--accent-orange);
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: calc(1.04rem * var(--ui-scale));
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-confirm:hover { background-color: var(--accent-orange-hover); }
+
+        #practiceFeedback {
+            padding: 16px 20px;
+            border-left: 5px solid var(--sidebar-bg);
+            background: #f0f7ff;
+            color: #16324a;
+            border-radius: 10px;
+            line-height: 1.65;
+            font-size: calc(1.02rem * var(--ui-scale));
+        }
+
+        #practiceFeedback.fb-correct { border-left-color: #157347; background: #eafaf1; color: #0f4c2e; }
+        #practiceFeedback.fb-partial { border-left-color: #d97706; background: #fffbeb; color: #78350f; }
+        #practiceFeedback.fb-wrong { border-left-color: #c0392b; background: #fff5f5; color: #7a141e; }
+
+        .practice-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1.5px solid var(--border-color);
+        }
+
+        .btn-nav {
+            background-color: #f1f2f6;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+            padding: 10px 20px;
+            font-weight: 800;
+            font-size: 0.98rem;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-nav:hover:not(:disabled) { background-color: var(--sidebar-bg); color: #ffffff; border-color: var(--sidebar-bg); }
+        .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover { border-color: var(--sidebar-bg); background: #eef0ff; }
+
+        /* =====================================================================
+           8. BÁO CÁO KẾT QUẢ & VÒNG QUAY MAY MẮN
+           ===================================================================== */
+        .dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1.5px solid var(--border-color);
+        }
+
+        .stat-value { font-size: 2.25rem; font-weight: 900; color: var(--sidebar-bg); }
+        .stat-value.success { color: #157347; }
+        .stat-value.orange { color: #d35400; }
+        .stat-label { font-size: 0.94rem; color: #475569; font-weight: 700; margin-top: 4px; }
+
+        .part-progress-box { background: #ffffff; border-radius: 14px; padding: 22px; box-shadow: var(--shadow); border: 1.5px solid var(--border-color); }
+        .dashboard-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+        .node-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .node-btn:hover { transform: scale(1.08); }
+        .node-btn.correct { background: var(--success-color); color: #ffffff; border-color: var(--success-color); }
+        .node-btn.partial { background: var(--warning-color); color: #ffffff; border-color: var(--warning-color); }
+        .node-btn.wrong { background: var(--error-color); color: #ffffff; border-color: var(--error-color); }
+
+        .progress-bar-bg { background-color: #dfe6e9; height: 16px; border-radius: 10px; overflow: hidden; margin: 10px 0 20px 0; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-teal)); width: 0%; transition: width 0.4s ease; }
+
+        .wheel-layout { display: flex; gap: 28px; justify-content: center; align-items: center; flex-wrap: wrap; margin: auto; }
+        .wheel-wrapper { position: relative; width: min(400px, 86vw); height: min(400px, 86vw); }
+        #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: var(--shadow-lg); border: 8px solid #ffffff; display: block; }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 30px solid var(--accent-red);
+            z-index: 10;
+        }
+
+        .wheel-spin-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid var(--sidebar-bg);
+            font-weight: 900;
+            color: var(--sidebar-bg);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            font-size: 1.05rem;
+        }
+
+        /* =====================================================================
+           9. MODALS & TOAST THÔNG BÁO (KHÔNG DÙNG ALERT/CONFIRM/PROMPT)
+           ===================================================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 28px 32px;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+            position: relative;
+        }
+
+        .modal-content.modal-xl { max-width: 1080px; text-align: left; align-items: stretch; }
+        .modal-content.modal-xl .data-table { font-size: 1.36rem; }
+        .modal-content.modal-xl .data-table th, .modal-content.modal-xl .data-table td { padding: 14px 16px; border: 2.5px solid #1e293b; }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: #f1f5f9;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .toast-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            z-index: 120;
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+
+        .toast-box.show { opacity: 1; transform: translateY(0); }
+
+        /* =====================================================================
+           10. CHẾ ĐỘ MÁY CHIẾU (PROJECTOR MODE - TƯƠNG PHẢN CAO CỰ LY 4-8M)
+           ===================================================================== */
+        body.projector-mode {
+            --bg-main: #ffffff;
+            --card-bg: #ffffff;
+            --primary-text: #111827;
+            --secondary-text: #111827;
+            --border-color: #1e293b;
+        }
+
+        body.projector-mode .main-content { background-color: #ffffff; }
+        body.projector-mode .view-pane { padding: 18px 34px; }
+        body.projector-mode .content-header { border-bottom: 3px solid #111827; }
+
+        body.projector-mode .slideshow-container,
+        body.projector-mode .question-card,
+        body.projector-mode .data-box,
+        body.projector-mode .home-info-card,
+        body.projector-mode .sgk-box,
+        body.projector-mode .stat-card,
+        body.projector-mode .part-progress-box {
+            border: 2.5px solid #111827;
+            box-shadow: none;
+        }
+
+        body.projector-mode .choice-btn,
+        body.projector-mode .tf-statement-row,
+        body.projector-mode .tf-opt-btn,
+        body.projector-mode .data-table th,
+        body.projector-mode .data-table td,
+        body.projector-mode .number-answer {
+            border-width: 2.5px;
+            border-color: #111827;
+            color: #111827;
+        }
+
+        body.projector-mode .choice-btn { padding: 18px 22px; font-weight: 700; }
+        body.projector-mode .tf-opt-btn { min-width: 102px; padding: 12px 18px; }
+        body.projector-mode .slide-body,
+        body.projector-mode .question-text,
+        body.projector-mode .tf-statement-text,
+        body.projector-mode #practiceFeedback { color: #111827; }
+
+        /* =====================================================================
+           11. RESPONSIVE MOBILE / TABLET
+           ===================================================================== */
+        @media (max-width: 900px) {
+            .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(0); }
+            .sidebar.collapsed { width: 330px; padding: 18px; transform: translateX(-100%); }
+            .sidebar-overlay.show { display: block; }
+            .choice-grid { grid-template-columns: 1fr; }
+            .view-pane { padding: 14px 16px; }
+            .slide-workspace { padding: 18px; }
+            .question-card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- SIDEBAR BÊN TRÁI -->
+    <aside class="sidebar" id="sidebar">
+        <div class="subject-header">
+            <div class="subject-logo">🧱</div>
+            <div class="subject-title-container">
+                <span class="subject-title">HÓA HỌC 12</span>
+                <span class="subject-subtitle">Bài 13. Vật liệu polymer</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-item active" data-pane="pane-home" onclick="switchPane('pane-home', this)">
+                <span class="nav-icon">🏠</span> <span>Trang chủ</span>
+            </div>
+            <div class="nav-item" data-pane="pane-lesson" onclick="switchPane('pane-lesson', this)">
+                <span class="nav-icon">📖</span> <span>Không gian bài học</span>
+            </div>
+            <div class="nav-item" data-pane="pane-glossary" onclick="switchPane('pane-glossary', this)">
+                <span class="nav-icon">🔤</span> <span>Hệ thống từ khóa</span>
+            </div>
+            <div class="nav-item" id="practice-menu-trigger" data-pane="pane-practice" onclick="switchPane('pane-practice', this)">
+                <span class="nav-icon">✍️</span> <span>Không gian luyện tập</span>
+            </div>
+
+            <!-- ACCORDION 3 PHẦN CHUẨN ĐỀ THI TỐT NGHIỆP THPT 2025 -->
+            <div class="practice-submenu" id="practiceSubmenu">
+                <div class="sub-item active" id="sub-part1" onclick="selectPracticePart(1)">
+                    <span>Phần I. Trắc nghiệm 4 lựa chọn</span>
+                    <span class="sub-badge">18 câu</span>
+                </div>
+                <div class="question-dots" id="questionDotsPart1"></div>
+
+                <div class="sub-item" id="sub-part2" onclick="selectPracticePart(2)">
+                    <span>Phần II. Đúng / Sai (4 ý)</span>
+                    <span class="sub-badge">4 câu</span>
+                </div>
+                <div class="question-dots" id="questionDotsPart2"></div>
+
+                <div class="sub-item" id="sub-part3" onclick="selectPracticePart(3)">
+                    <span>Phần III. Trả lời ngắn</span>
+                    <span class="sub-badge">6 câu</span>
+                </div>
+                <div class="question-dots" id="questionDotsPart3"></div>
+            </div>
+
+            <div class="nav-item" data-pane="pane-wheel" onclick="switchPane('pane-wheel', this)">
+                <span class="nav-icon">🎡</span> <span>Vòng quay may mắn</span>
+            </div>
+            <div class="nav-item" data-pane="pane-dashboard" onclick="switchPane('pane-dashboard', this)">
+                <span class="nav-icon">🏆</span> <span>Báo cáo kết quả</span>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button type="button" class="btn-reset" onclick="openResetModal()">Đặt lại toàn bộ luyện tập 🔄</button>
+        </div>
+    </aside>
+
+    <!-- KHU VỰC HIỂN THỊ CHÍNH -->
+    <main class="main-content">
+
+        <!-- BĂNG RÔN GIÁO VIÊN -->
+        <div class="teacher-banner" id="teacherBanner">
+            <span>🔓 <strong>CHẾ ĐỘ GIÁO VIÊN ĐANG BẬT</strong> | Đáp án gợi ý câu hiện tại: <span id="teacherAnswerHint" style="color: #c0392b; font-size: 1.15rem; font-weight: 900;">...</span></span>
+            <button type="button" onclick="toggleTeacherMode(false)" style="background: #c0392b; color: #fff; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 800; cursor: pointer;">Đóng</button>
+        </div>
+
+        <!-- HEADER ĐIỀU KHIỂN TRÌNH CHIẾU -->
+        <header class="content-header">
+            <div class="header-left">
+                <button type="button" class="btn-toggle-sidebar" title="Ẩn / Hiện thanh điều hướng" onclick="toggleSidebar()">☰</button>
+                <h2 id="headerPartTitle">Hóa học 12 - Bài 13: Trang chủ</h2>
+            </div>
+
+            <div class="header-right">
+                <div class="header-progress" id="headerProgress" style="display: none;">Câu 1 / 18</div>
+                <div class="header-score" id="headerScore">Điểm: 0,00 / 10</div>
+
+                <div class="display-toolbar" title="Điều chỉnh cỡ chữ (85% - 170%)">
+                    <button type="button" class="font-ctrl-btn" onclick="changeFontScale(-0.1)">A-</button>
+                    <button type="button" class="font-scale-readout" id="fontScaleReadout" onclick="resetFontScale()">100%</button>
+                    <button type="button" class="font-ctrl-btn" onclick="changeFontScale(0.1)">A+</button>
+                </div>
+
+                <button type="button" class="btn-projector" id="btnProjector" onclick="toggleProjectorMode()" title="Bật/Tắt Chế độ Máy chiếu (Phím tắt P)">
+                    📽️ Máy chiếu (P)
+                </button>
+
+                <button type="button" class="btn-sound-toggle" id="btnSoundToggle" onclick="toggleMute()" title="Bật / Tắt hiệu ứng âm thanh">🔊</button>
+            </div>
+        </header>
+
+        <!-- ==================== 1. TRANG CHỦ ==================== -->
+        <section id="pane-home" class="view-pane active">
+            <div class="home-view">
+                <div class="home-logo-box">
+                    <span class="home-logo">🧱</span>
+                    <span class="home-badge">HÓA HỌC 12 • CHƯƠNG 4: POLYMER • SGK KNTT TRANG 56 – 64</span>
+                </div>
+                <h1 class="home-title">BÀI 13. VẬT LIỆU POLYMER</h1>
+
+                <div class="home-warmup">
+                    <strong style="color: #b75b00; font-size: calc(1.08rem * var(--ui-scale));">❓ Câu hỏi khởi động (SGK trang 56):</strong>
+                    <p style="margin-top: 6px; font-style: italic; font-size: calc(1.05rem * var(--ui-scale)); line-height: 1.65;">
+                        "Vật liệu polymer như chất dẻo, tơ, cao su, keo dán, vật liệu composite,... được ứng dụng rộng rãi trong đời sống và sản xuất. Các vật liệu polymer này là gì? Chúng có thành phần cấu tạo như thế nào?"
+                    </p>
+                </div>
+
+                <div class="home-grid">
+                    <div class="home-info-card">
+                        <h3>🎯 Mục tiêu bài học (SGK trang 56)</h3>
+                        <ul>
+                            <li>Nêu được khái niệm, thành phần, điều chế, ứng dụng của <strong>chất dẻo</strong> và các biện pháp giảm thiểu <strong>rác thải nhựa</strong>.</li>
+                            <li>Nêu được khái niệm, 2 thành phần (cốt – nền) và ứng dụng của <strong>vật liệu composite</strong>.</li>
+                            <li>Phân loại và trình bày được cấu tạo, tính chất của <strong>tơ</strong> (tự nhiên, tổng hợp, bán tổng hợp), <strong>cao su</strong> (tự nhiên, tổng hợp, lưu hóa) và <strong>keo dán tổng hợp</strong> (nhựa vá săm, epoxy, poly(urea-formaldehyde)).</li>
+                        </ul>
+                    </div>
+
+                    <div class="home-info-card">
+                        <h3>📽️ Học liệu tương tác &amp; Luyện thi 2025</h3>
+                        <ul>
+                            <li><strong>Chế độ Máy chiếu (phím P):</strong> 1 chạm ẩn Sidebar, bật Fullscreen, phóng chữ 135% và tương phản cao cho cả lớp cách 4–8m.</li>
+                            <li><strong>5 Slide + 3 Mô phỏng SVG:</strong> Phân tán lực trong Composite, Lưu hóa cao su (cầu nối –S–S–) kéo dãn đàn hồi và Thử thách phân loại 8 vật liệu polymer.</li>
+                            <li><strong>Luyện tập 28 câu chuẩn Đề thi TN THPT 2025:</strong> Nút <code>click vào hiện từ khóa</code> ở cuối mọi câu dẫn &amp; tự động tô màu từ khóa trên tất cả phương án sau khi chọn.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="home-actions">
+                    <button type="button" class="btn-primary-lg" onclick="switchPane('pane-lesson', document.querySelector('[data-pane=pane-lesson]'))">Bắt đầu học ngay 🚀</button>
+                    <button type="button" class="btn-orange-lg" onclick="switchPane('pane-practice', document.getElementById('practice-menu-trigger'))">✍️ Luyện tập chuẩn Đề thi 2025</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. KHÔNG GIAN BÀI HỌC (5 SLIDE) ==================== -->
+        <section id="pane-lesson" class="view-pane">
+            <div class="slideshow-container">
+                <div class="slideshow-header">
+                    <span class="slideshow-title">BÀI GIẢNG ĐIỆN TỬ: BÀI 13 – VẬT LIỆU POLYMER (SGK KNTT TR.56 – 64)</span>
+                    <div class="slideshow-controls-right">
+                        <button type="button" class="btn-speak-slide" id="btnSpeakSlide" onclick="speakCurrentSlide()">🔊 Thuyết minh Slide</button>
+                        <span class="slideshow-index" id="slideIndexLabel">Slide 1 / 5</span>
+                    </div>
+                </div>
+
+                <!-- ĐỒNG HỒ ĐẾM NGƯỢC THẢO LUẬN NHÓM -->
+                <div class="slide-timer-bar">
+                    <div class="timer-display-group">
+                        <span>⏳ Thảo luận nhóm:</span>
+                        <div class="timer-clock" id="slideTimerClock">02:00</div>
+                    </div>
+                    <div class="timer-controls">
+                        <button type="button" class="timer-preset-btn" onclick="setTimerPreset(1)">1p</button>
+                        <button type="button" class="timer-preset-btn" onclick="setTimerPreset(2)">2p</button>
+                        <button type="button" class="timer-preset-btn" onclick="setTimerPreset(5)">5p</button>
+                        <button type="button" class="timer-preset-btn" onclick="setTimerPreset(10)">10p</button>
+                        <button type="button" class="timer-btn timer-btn-start" id="btnStartTimer" onclick="toggleTimer()">▶ Bắt đầu</button>
+                        <button type="button" class="timer-btn" onclick="resetTimer()">🔄 Đặt lại</button>
+                    </div>
+                </div>
+
+                <div class="slide-workspace">
+                    <!-- SLIDE 1: I. CHẤT DẺO & VẤN ĐỀ RÁC THẢI NHỰA (TR.56-58) -->
+                    <div class="slide-content active-slide" id="slide-0">
+                        <h2 class="slide-title">I. Chất dẻo &amp; Vấn đề rác thải nhựa (SGK trang 56 – 58)</h2>
+                        <div class="slide-body">
+                            <div class="slide-two-col">
+                                <div class="sgk-box">
+                                    <div class="sgk-box-title">1. Khái niệm &amp; 2. Tổng hợp chất dẻo (tr.56 – 57)</div>
+                                    <ul>
+                                        <li><strong>Chất dẻo</strong> là các vật liệu polymer có <strong>tính dẻo</strong> (biến dạng khi chịu nhiệt/áp lực và vẫn giữ nguyên biến dạng khi thôi tác dụng). Thành phần chính là <strong>polymer</strong> (+ chất độn, chất hóa dẻo, chất tạo màu,...).</li>
+                                        <li><strong>Trùng hợp:</strong> <span class="formula-pill">nCH<sub>2</sub>=CH–R → (–CH<sub>2</sub>–CH(R)–)<sub>n</sub></span> (R = H: PE; CH<sub>3</sub>: PP; Cl: PVC; C<sub>6</sub>H<sub>5</sub>: PS) và PMMA từ CH<sub>2</sub>=C(CH<sub>3</sub>)–COOCH<sub>3</sub>.</li>
+                                        <li><strong>Trùng ngưng (H⁺, t°):</strong> <span class="formula-pill">nC<sub>6</sub>H<sub>5</sub>OH + nHCHO → PPF + nH<sub>2</sub>O</span>.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="sgk-box exp">
+                                    <div class="sgk-box-title">3. Bảng ứng dụng 5 chất dẻo thông dụng (tr.57)</div>
+                                    <table class="data-table" style="text-align:left;">
+                                        <thead><tr><th>Chất dẻo</th><th>Ứng dụng tiêu biểu</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><strong>PE</strong></td><td>Túi nylon, bao gói, màng bọc thực phẩm, chai lọ, đồ chơi trẻ em,...</td></tr>
+                                            <tr><td><strong>PP</strong></td><td>Bao gói, hộp đựng, ống nước, chi tiết nhựa trong công nghiệp ô tô,...</td></tr>
+                                            <tr><td><strong>PVC</strong></td><td>Giày ủng, rèm nhựa, khung cửa, sàn nhựa, ống nước, vỏ cáp điện, vải giả da,...</td></tr>
+                                            <tr><td><strong>PS</strong></td><td>Bao gói thực phẩm, hộp xốp, vật liệu cách nhiệt,...</td></tr>
+                                            <tr><td><strong>PMMA</strong></td><td>Thủy tinh hữu cơ làm kính máy bay, kính xây dựng, kính bảo hiểm, bể cá,...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="sgk-box know">
+                                <div class="sgk-box-title">🌍 4. Ô nhiễm rác thải nhựa (UNEP 2022) &amp; 5 Biện pháp giảm thiểu (Hình 13.1 – tr.57–58)</div>
+                                <p>Sản lượng nhựa toàn cầu đạt <strong>~400 triệu tấn/năm</strong> (~<strong>50 kg/người/năm</strong>), nhưng <strong>dưới 10% được tái chế</strong>; dự báo năm 2050 lên tới <strong>100 kg/người/năm</strong>. Đốt nhựa sinh khí độc, tăng hiệu ứng nhà kính; chôn lấp làm đất kém giữ nước, hại sinh vật đất.</p>
+                                <div class="slide-five-col">
+                                    <div class="mini-card">♻️ <strong>Tái chế &amp; tái sử dụng</strong> đồ nhựa đã dùng</div>
+                                    <div class="mini-card">🚫 <strong>Hạn chế</strong> bao bì nhựa, túi nylon</div>
+                                    <div class="mini-card">🛍️ <strong>Mang theo túi đựng</strong> khi đi mua sắm</div>
+                                    <div class="mini-card">🌿 <strong>Sử dụng vật liệu</strong> phân hủy sinh học</div>
+                                    <div class="mini-card">🗑️ <strong>Phân loại rác thải</strong> tại nguồn</div>
+                                </div>
+
+                                <p style="margin-top:10px;"><strong>📝 Câu 1 &amp; Câu 2 (SGK tr.58):</strong> (1) Xác định polymer trùng hợp / trùng ngưng trong: PE, PP, PMMA, PPF. (2) PVC làm vỏ bọc dây điện dựa trên tính chất nào?</p>
+                                <button type="button" class="btn-reveal-sgk" onclick="toggleAnswerPanel('ans-s1-q12')">👁️ Hiện / Ẩn đáp án Câu 1 &amp; 2</button>
+                                <div class="sgk-answer-panel" id="ans-s1-q12">
+                                    <strong>Câu 1:</strong> Phản ứng <strong>trùng hợp</strong>: PE, PP, poly(methyl methacrylate). Phản ứng <strong>trùng ngưng</strong>: PPF (poly(phenol formaldehyde)).<br>
+                                    <strong>Câu 2:</strong> PVC được dùng làm vỏ bọc dây điện dựa trên tính <strong>cách điện tốt</strong> (ngoài ra còn mềm dẻo, bền và không thấm nước).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SLIDE 2: II. VẬT LIỆU COMPOSITE & III. TƠ (TR.58-61) -->
+                    <div class="slide-content" id="slide-1">
+                        <h2 class="slide-title">II. Vật liệu Composite &amp; III. Tơ (SGK trang 58 – 61)</h2>
+                        <div class="slide-body">
+                            <div class="sgk-box exp">
+                                <div class="sgk-box-title">🧱 II. Vật liệu Composite (tr.58 – 59)</div>
+                                <p><strong>Khái niệm:</strong> Vật liệu tổ hợp từ hai hay nhiều vật liệu khác nhau tạo nên vật liệu mới có <strong>tính chất vượt trội</strong> so với các vật liệu ban đầu.</p>
+                                <ul>
+                                    <li><strong>Vật liệu cốt:</strong> đảm bảo đặc tính cơ học cần thiết. Gồm <strong>cốt sợi</strong> (sợi thủy tinh, sợi hữu cơ, sợi carbon, vải → vỏ máy bay, tàu thuyền, xe đua, khung xe đạp, bồn chứa) và <strong>cốt hạt</strong> (→ gỗ nhựa, bê tông nhựa, gốm chất lượng cao).</li>
+                                    <li><strong>Vật liệu nền:</strong> liên kết các thành phần cốt tạo tính thống nhất (nền hữu cơ/nhựa polymer, nền kim loại, nền gốm).</li>
+                                </ul>
+                                <p style="margin-top:6px;"><strong>📝 Câu 3 (tr.58):</strong> Vỏ tàu thuyền chế tạo từ sợi thủy tinh và nhựa polyester: đâu là cốt, đâu là nền?</p>
+                                <button type="button" class="btn-reveal-sgk" onclick="toggleAnswerPanel('ans-s2-q3')">👁️ Hiện / Ẩn đáp án Câu 3</button>
+                                <div class="sgk-answer-panel" id="ans-s2-q3">
+                                    <strong>Vật liệu cốt:</strong> sợi thủy tinh (cốt sợi). &nbsp;|&nbsp; <strong>Vật liệu nền:</strong> nhựa polyester (nền hữu cơ).
+                                </div>
+                            </div>
+
+                            <div class="sgk-box green">
+                                <div class="sgk-box-title">🧵 III. Tơ &amp; Sơ đồ phân loại tơ (Hình 13.2 – tr.59 – 61)</div>
+                                <p><strong>Tơ</strong> là vật liệu polymer dạng sợi mảnh, độ bền nhất định (mạch không phân nhánh, xếp song song, mềm, dai, không độc, nhuộm màu được).</p>
+                                <div class="slide-three-col" style="margin-top:8px;">
+                                    <div class="mini-card" style="text-align:left; border-top:4px solid #16a34a;">
+                                        <strong>1. Tơ tự nhiên</strong>
+                                        <ul style="padding-left:16px; margin-top:4px;">
+                                            <li><strong>Sợi bông:</strong> cellulose (thấm mồ hôi, thoáng khí).</li>
+                                            <li><strong>Len:</strong> protein (lông cừu, dê → giữ nhiệt tốt).</li>
+                                            <li><strong>Tơ tằm:</strong> protein (bóng, mềm, thoáng mát).</li>
+                                        </ul>
+                                    </div>
+                                    <div class="mini-card" style="text-align:left; border-top:4px solid #2563eb;">
+                                        <strong>2. Tơ tổng hợp</strong>
+                                        <ul style="padding-left:16px; margin-top:4px;">
+                                            <li><strong>Nylon-6,6:</strong> tơ polyamide (trùng ngưng hai chất đều có 6 C).</li>
+                                            <li><strong>Capron:</strong> trùng hợp mở vòng ε-caprolactam.</li>
+                                            <li><strong>Nitron (olon):</strong> trùng hợp acrylonitrile (CH<sub>2</sub>=CH–CN) → giữ nhiệt tốt.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="mini-card" style="text-align:left; border-top:4px solid #d97706;">
+                                        <strong>3. Tơ bán tổng hợp</strong>
+                                        <ul style="padding-left:16px; margin-top:4px;">
+                                            <li><strong>Tơ visco:</strong> sản xuất từ cellulose (dai, thoáng khí).</li>
+                                            <li><strong>Tơ cellulose acetate:</strong> [C<sub>6</sub>H<sub>7</sub>O<sub>2</sub>(OH)(OOCCH<sub>3</sub>)<sub>2</sub>]<sub>n</sub> và [C<sub>6</sub>H<sub>7</sub>O<sub>2</sub>(OOCCH<sub>3</sub>)<sub>3</sub>]<sub>n</sub>.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SLIDE 3: IV. CAO SU (TR.61-62) -->
+                    <div class="slide-content" id="slide-2">
+                        <h2 class="slide-title">IV. Cao su tự nhiên &amp; Cao su tổng hợp (SGK trang 61 – 62)</h2>
+                        <div class="slide-body">
+                            <div class="sgk-box">
+                                <div class="sgk-box-title">🌳 1. Khái niệm &amp; 2. Cao su tự nhiên (Hình 13.3 – tr.61)</div>
+                                <ul>
+                                    <li><strong>Cao su</strong> là vật liệu polymer có <strong>tính đàn hồi</strong> (biến dạng khi chịu lực và trở lại dạng ban đầu khi lực thôi tác dụng).</li>
+                                    <li>Lấy từ mủ cây <em>Hevea brasiliensis</em>; gồm các mắt xích <strong>isoprene</strong> với các liên kết đôi đều ở <strong>dạng cis</strong>.</li>
+                                    <li><strong>Tính chất:</strong> đàn hồi, không dẫn điện, chịu mài mòn, không thấm khí/nước, <strong>không tan trong nước/ethanol</strong> nhưng <strong>tan trong xăng, benzene</strong>; tham gia phản ứng cộng H<sub>2</sub>, HCl, Cl<sub>2</sub>.</li>
+                                    <li><strong>Lưu hóa cao su:</strong> tác dụng với lưu huỳnh tạo <strong>cầu nối disulfide (–S–S–)</strong> dạng mạng lưới không gian giúp tính chất lí hóa nổi trội hơn hẳn.</li>
+                                </ul>
+                            </div>
+
+                            <div class="sgk-box exp">
+                                <div class="sgk-box-title">🛞 3. Cao su tổng hợp – Điều chế bằng phản ứng trùng hợp (tr.62)</div>
+                                <div class="data-table-container">
+                                    <table class="data-table" style="text-align:left;">
+                                        <thead><tr><th>Loại cao su tổng hợp</th><th>Monomer &amp; Phản ứng trùng hợp</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><strong>Cao su buna</strong></td><td>Trùng hợp buta-1,3-diene (xúc tác Na, t°, p): (–CH<sub>2</sub>–CH=CH–CH<sub>2</sub>–)<sub>n</sub></td></tr>
+                                            <tr><td><strong>Cao su buna-S (SBR)</strong></td><td>Đồng trùng hợp buta-1,3-diene + styrene (C<sub>6</sub>H<sub>5</sub>–CH=CH<sub>2</sub>), tỉ lệ khoảng <strong>3 : 1</strong>. Phổ biến nhất (sản lượng gấp &gt;2 lần cao su tự nhiên, ~2/3 làm lốp xe).</td></tr>
+                                            <tr><td><strong>Cao su buna-N</strong></td><td>Đồng trùng hợp buta-1,3-diene + acrylonitrile (CH<sub>2</sub>=CH–CN) → găng tay nitrile, chống dầu.</td></tr>
+                                            <tr><td><strong>Cao su isoprene</strong></td><td>Trùng hợp isoprene (CH<sub>2</sub>=C(CH<sub>3</sub>)–CH=CH<sub>2</sub>).</td></tr>
+                                            <tr><td><strong>Cao su chloroprene</strong></td><td>Trùng hợp chloroprene (CH<sub>2</sub>=C(Cl)–CH=CH<sub>2</sub>).</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SLIDE 4: V. KEO DÁN TỔNG HỢP & EM ĐÃ HỌC (TR.63-64) -->
+                    <div class="slide-content" id="slide-3">
+                        <h2 class="slide-title">V. Keo dán tổng hợp &amp; Tổng kết bài học (SGK trang 63 – 64)</h2>
+                        <div class="slide-body">
+                            <div class="sgk-box">
+                                <div class="sgk-box-title">🧴 1. Khái niệm &amp; 2. Ba loại keo dán thông dụng (tr.63)</div>
+                                <p><strong>Keo dán</strong> là vật liệu có khả năng kết dính bề mặt của hai vật liệu rắn với nhau mà <strong>không làm biến đổi bản chất</strong> các vật liệu được kết dính (tạo lớp màng mỏng bám chắc).</p>
+                                <div class="slide-three-col" style="margin-top:8px;">
+                                    <div class="mini-card" style="text-align:left; border-top:4px solid #f39c12;">
+                                        <strong>a) Nhựa vá săm (H.13.4)</strong>
+                                        <p style="margin-top:4px;">Dung dịch dạng keo của <strong>cao su</strong> hòa tan trong dung môi hữu cơ như <strong>xăng, toluene, xylene</strong>,... Dùng vá chỗ thủng săm, lốp.</p>
+                                    </div>
+                                    <div class="mini-card" style="text-align:left; border-top:4px solid #0984e3;">
+                                        <strong>b) Keo dán epoxy (H.13.5)</strong>
+                                        <p style="margin-top:4px;">Gồm <strong>2 thành phần</strong>: hợp chất hữu cơ chứa <strong>2 nhóm epoxy</strong> ở hai đầu + <strong>chất đóng rắn amine</strong> (như H<sub>2</sub>NCH<sub>2</sub>CH<sub>2</sub>NHCH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>) tạo polymer mạng không gian. Dán kim loại, gỗ, thủy tinh, bê tông, ô tô, máy bay.</p>
+                                    </div>
+                                    <div class="mini-card" style="text-align:left; border-top:4px solid #6c5ce7;">
+                                        <strong>c) Keo poly(urea-formaldehyde)</strong>
+                                        <p style="margin-top:4px;">Điều chế bằng <strong>trùng ngưng</strong> urea + formaldehyde: (–NH–CO–NH–CH<sub>2</sub>–)<sub>n</sub> + nH<sub>2</sub>O. Khi dùng thêm chất đóng rắn <strong>NH<sub>4</sub>Cl, oxalic acid</strong>,... Dùng dán gỗ ván ép, chất dẻo.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sgk-box green">
+                                <div class="sgk-box-title">🌟 Em đã học &amp; Em có thể (SGK trang 64)</div>
+                                <ul>
+                                    <li><strong>Chất dẻo:</strong> vật liệu polymer có tính dẻo; lạm dụng và xử lí không đúng cách gây ô nhiễm môi trường.</li>
+                                    <li><strong>Vật liệu composite:</strong> tổ hợp từ hai hay nhiều vật liệu tạo tính chất vượt trội (gồm cốt + nền).</li>
+                                    <li><strong>Tơ:</strong> dạng sợi mảnh, độ bền nhất định | <strong>Cao su:</strong> tính đàn hồi | <strong>Keo dán:</strong> kết dính 2 vật rắn không làm biến đổi bản chất.</li>
+                                    <li><strong>Em có thể:</strong> Nhận biết vật liệu polymer trong gia đình, phân loại tái chế và thực hiện biện pháp giảm thiểu rác thải nhựa.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SLIDE 5: PHÒNG TƯƠNG TÁC TRỰC QUAN (3 TAB MÔ PHỎNG SVG ĐỘNG) -->
+                    <div class="slide-content" id="slide-4">
+                        <h2 class="slide-title">🔬 Phòng Tương Tác Trực Quan (3 Tab Mô Phỏng SVG Động)</h2>
+                        <div class="slide-body">
+                            <div class="simulation-container">
+                                <div class="sim-btn-group">
+                                    <button type="button" class="btn-sim-option active" onclick="runSim(1)">🧱 Tab 1: Cấu trúc Composite</button>
+                                    <button type="button" class="btn-sim-option" onclick="runSim(2)">🛞 Tab 2: Lưu hóa cao su (–S–S–)</button>
+                                    <button type="button" class="btn-sim-option" onclick="runSim(3)">🎯 Tab 3: Phân loại nhanh 8 vật liệu</button>
+                                </div>
+
+                                <div class="sim-visual-box" id="simVisual"></div>
+                                <div class="sim-action-bar" id="simActionBar"></div>
+                                <div class="sim-desc-box" id="simDesc"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slideshow-footer">
+                    <button type="button" class="slide-nav-btn" onclick="navigateSlide(-1)">◀ Slide Trước</button>
+                    <div class="slide-progress-wrapper">
+                        <input type="range" class="slide-progress-bar" id="slideProgressBar" min="0" max="4" value="0" oninput="jumpToSlide(this.value)">
+                    </div>
+                    <button type="button" class="slide-nav-btn" onclick="navigateSlide(1)">Slide Tiếp ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. HỆ THỐNG TỪ KHÓA (8 THẺ LẬT 3D) ==================== -->
+        <section id="pane-glossary" class="view-pane">
+            <h2 style="margin-bottom: 18px; color: var(--sidebar-bg); font-size: calc(1.48rem * var(--ui-scale)); font-weight: 900; border-left: 6px solid var(--accent-orange); padding-left: 14px;">
+                Hệ Thống 8 Từ Khóa Cốt Lõi Bài 13 – Chạm Thẻ Để Lật 3D
+            </h2>
+            <div class="keyword-grid" id="glossaryGrid"></div>
+        </section>
+
+        <!-- ==================== 4. KHÔNG GIAN LUYỆN TẬP (CHUẨN ĐỀ THI 2025) ==================== -->
+        <section id="pane-practice" class="view-pane">
+            <div class="practice-layout" id="practiceLayout">
+
+                <!-- CỘT TRÁI: BẢNG SỐ LIỆU PHẦN III -->
+                <div class="data-box" id="dataBox">
+                    <div class="data-box-header">
+                        <div class="data-title" id="dataTitle">BẢNG SỐ LIỆU THỰC NGHIỆM</div>
+                        <button type="button" class="btn-zoom-table" onclick="openTableZoomModal()">🔍 Phóng to bảng số liệu</button>
+                    </div>
+                    <div class="data-table-container" id="dataTableContainer"></div>
+                    <div class="data-source">Nguồn: SGK Hóa học 12 – Kết nối tri thức với cuộc sống (Bài 13, trang 56 – 64)</div>
+                </div>
+
+                <!-- CỘT PHẢI: THẺ CÂU HỎI -->
+                <div class="question-card">
+                    <div class="question-top-row">
+                        <div class="question-badge" id="questionBadge">Phần I • Câu 1 / 18</div>
+                    </div>
+
+                    <div class="question-text">
+                        <span id="questionText">Đang tải câu hỏi...</span>
+                        <button type="button" class="keyword-toggle" id="stemToggle" aria-pressed="false" onclick="togglePracticeKeywords()">click vào hiện từ khóa</button>
+                    </div>
+
+                    <!-- PHẦN I: TRẮC NGHIỆM 4 LỰA CHỌN -->
+                    <div class="choice-grid" id="multipleChoiceArea">
+                        <button type="button" class="choice-btn" onclick="selectChoice('A')"><span class="choice-letter">A</span><span class="choice-val" id="choiceA"></span></button>
+                        <button type="button" class="choice-btn" onclick="selectChoice('B')"><span class="choice-letter">B</span><span class="choice-val" id="choiceB"></span></button>
+                        <button type="button" class="choice-btn" onclick="selectChoice('C')"><span class="choice-letter">C</span><span class="choice-val" id="choiceC"></span></button>
+                        <button type="button" class="choice-btn" onclick="selectChoice('D')"><span class="choice-letter">D</span><span class="choice-val" id="choiceD"></span></button>
+                    </div>
+
+                    <!-- PHẦN II: ĐÚNG / SAI 4 Ý CHUẨN BỘ GD&ĐT 2025 -->
+                    <div class="tf-list" id="trueFalseArea">
+                        <div id="tfStatementsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+                        <div class="tf-submit-bar">
+                            <span class="tf-rule-note">📌 Bấm chọn <strong>ĐÚNG</strong> hoặc <strong>SAI</strong> ở từng ý để chấm tức thì &amp; tô màu từ khóa (1 ý = 0,10đ | 2 ý = 0,25đ | 3 ý = 0,50đ | 4 ý = 1,00đ)</span>
+                        </div>
+                    </div>
+
+                    <!-- PHẦN III: TRẢ LỜI NGẮN -->
+                    <div class="short-answer-container" id="shortAnswerArea">
+                        <label class="answer-label" for="numberAnswer">Đáp án số:</label>
+                        <input class="number-answer" id="numberAnswer" type="text" maxlength="10" inputmode="decimal" autocomplete="off" placeholder="VD: 100 hoặc 90,2" onkeydown="if(event.key==='Enter') verifyShortAnswer()">
+                        <button type="button" class="btn-confirm" onclick="verifyShortAnswer()">Xác nhận</button>
+                    </div>
+
+                    <!-- PHẢN HỒI & LỜI GIẢI CHI TIẾT -->
+                    <div id="practiceFeedback" hidden></div>
+
+                    <!-- THANH ĐIỀU HƯỚNG -->
+                    <div class="practice-toolbar">
+                        <button type="button" class="btn-nav" id="btnPrev" onclick="navigateQuestion(-1)">◀ Câu trước</button>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="icon-btn" title="Đọc to câu hỏi" onclick="readQuestionAudio()">🔊</button>
+                            <button type="button" class="icon-btn" title="Làm lại câu này" onclick="resetCurrentQuestion()">🔄</button>
+                            <button type="button" class="icon-btn" title="Chế độ Giáo viên (PIN 1234)" onclick="openTeacherModal()">🔑</button>
+                        </div>
+                        <button type="button" class="btn-nav" id="btnNext" onclick="navigateQuestion(1)">Câu tiếp ▶</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. VÒNG QUAY MAY MẮN ==================== -->
+        <section id="pane-wheel" class="view-pane">
+            <div class="wheel-layout">
+                <div class="wheel-wrapper">
+                    <canvas id="wheelCanvas" width="420" height="420"></canvas>
+                    <div class="wheel-pointer"></div>
+                    <button type="button" class="wheel-spin-btn" onclick="spinWheel()">QUAY</button>
+                </div>
+
+                <div style="background:#fff; border-radius:16px; padding:22px; box-shadow:var(--shadow); border:1.5px solid var(--border-color); width:min(360px, 90vw); display:flex; flex-direction:column; gap:12px;">
+                    <h3 style="color:var(--sidebar-bg); font-size:1.2rem; font-weight:800;">🎡 Danh sách học sinh</h3>
+                    <p style="font-size:0.88rem; color:#475569;">Nhập mỗi tên 1 dòng (tự động lưu offline):</p>
+                    <textarea id="namesInput" rows="8" style="width:100%; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; font-size:0.98rem; outline:none;" oninput="updateNamesFromInput()"></textarea>
+                    <button type="button" onclick="resetWheelNames()" style="background:#f1f2f6; border:1.5px solid #cbd5e1; padding:9px; border-radius:8px; font-weight:700; cursor:pointer;">Khôi phục danh sách mẫu</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. BÁO CÁO KẾT QUẢ (DASHBOARD) ==================== -->
+        <section id="pane-dashboard" class="view-pane">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-value success" id="dashTotalScore">0,00 / 10</div>
+                    <div class="stat-label">Tổng điểm (Thang 10,00)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dashScoreP1">0,00 / 4,50</div>
+                    <div class="stat-label">Phần I (18 câu × 0,25đ)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value orange" id="dashScoreP2">0,00 / 4,00</div>
+                    <div class="stat-label">Phần II (4 câu Đ/S × 1,0đ)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dashScoreP3">0,00 / 1,50</div>
+                    <div class="stat-label">Phần III (6 câu × 0,25đ)</div>
+                </div>
+            </div>
+
+            <div class="part-progress-box">
+                <div style="display:flex; justify-content:space-between; font-weight:800; color:#1e293b;">
+                    <span>Tiến độ hoàn thành toàn đề (<span id="statTotalSolved">0 / 28</span> câu):</span>
+                    <span id="statProgressPct">0%</span>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="statProgressBar"></div></div>
+
+                <h3 style="color:var(--sidebar-bg); margin-bottom:10px;">Trạng thái 28 câu (Bấm vào số câu để nhảy nhanh đến câu đó):</h3>
+                <div style="margin-bottom:14px;">
+                    <strong style="color:#334155;">Phần I – Trắc nghiệm 4 lựa chọn (18 câu)</strong>
+                    <div class="dashboard-grid" id="dashGridPart1"></div>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <strong style="color:#334155;">Phần II – Đúng / Sai 4 ý (4 câu)</strong>
+                    <div class="dashboard-grid" id="dashGridPart2"></div>
+                </div>
+                <div>
+                    <strong style="color:#334155;">Phần III – Trả lời ngắn (6 câu)</strong>
+                    <div class="dashboard-grid" id="dashGridPart3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== CÁC MODAL TÙY CHỈNH ==================== -->
+    <div class="modal" id="infoModal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('infoModal')">✕</button>
+            <div style="font-size:3.4rem;" id="infoModalEmoji">🎡</div>
+            <h3 style="font-size:1.55rem; font-weight:900; color:var(--sidebar-bg);" id="infoModalTitle">THÔNG BÁO</h3>
+            <div style="font-size:1.12rem; line-height:1.6; color:#1e293b;" id="infoModalBody"></div>
+            <button type="button" class="btn-confirm" onclick="closeModal('infoModal')">Đóng</button>
+        </div>
+    </div>
+
+    <div class="modal" id="tableZoomModal">
+        <div class="modal-content modal-xl">
+            <button type="button" class="modal-close" onclick="closeModal('tableZoomModal')">✕</button>
+            <h3 style="font-size:1.5rem; font-weight:900; color:var(--sidebar-bg);">📊 BẢNG SỐ LIỆU THỰC NGHIỆM (PHÓNG TO)</h3>
+            <div id="zoomedTableHolder" style="overflow-x:auto; margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="teacherModal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('teacherModal')">✕</button>
+            <div style="font-size:2.8rem;">🔑</div>
+            <h3 style="font-size:1.4rem; font-weight:900; color:var(--sidebar-bg);">CHẾ ĐỘ GIÁO VIÊN</h3>
+            <p style="color:#475569;">Nhập mã PIN bảo mật (mặc định: <strong>1234</strong>) để mở đáp án gợi ý.</p>
+            <input type="password" id="teacherPinInput" maxlength="8" placeholder="Nhập mã PIN..." style="width:200px; padding:10px 14px; border:2px solid #94a3b8; border-radius:10px; text-align:center; font-size:1.2rem; font-weight:800;" onkeydown="if(event.key==='Enter') confirmTeacherPin()">
+            <div id="teacherPinError" style="color:#c0392b; font-weight:700; display:none;">Mã PIN không chính xác!</div>
+            <button type="button" class="btn-confirm" onclick="confirmTeacherPin()">Mở khóa</button>
+        </div>
+    </div>
+
+    <div class="modal" id="resetModal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('resetModal')">✕</button>
+            <div style="font-size:2.8rem;">🔄</div>
+            <h3 style="font-size:1.4rem; font-weight:900; color:#c0392b;">ĐẶT LẠI TOÀN BỘ LUYỆN TẬP?</h3>
+            <p style="color:#475569;">Toàn bộ đáp án và điểm số của 28 câu hỏi sẽ được xóa sạch để bắt đầu lượt luyện tập mới.</p>
+            <div style="display:flex; gap:12px;">
+                <button type="button" class="btn-nav" onclick="closeModal('resetModal')">Hủy bỏ</button>
+                <button type="button" class="btn-confirm" style="background:#c0392b;" onclick="confirmResetPractice()">Xác nhận xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-box" id="toastBox"></div>
+
+    <script>
+        /* =====================================================================
+           1. DỮ LIỆU 8 THẺ TỪ KHÓA LẬT 3D (BÀI 13)
+           ===================================================================== */
+        const glossaryCards = [
+            { icon: "🛍️", term: "Chất dẻo", def: "Vật liệu polymer có tính dẻo (biến dạng khi chịu nhiệt/áp lực và giữ nguyên biến dạng khi thôi tác dụng). Thành phần chính là polymer (PE, PP, PVC, PS, PMMA, PPF) cùng chất độn, chất hóa dẻo, chất tạo màu." },
+            { icon: "🧱", term: "Vật liệu composite", def: "Vật liệu tổ hợp từ hai hay nhiều vật liệu khác nhau tạo tính chất vượt trội. Gồm 2 thành phần chính: vật liệu cốt (cốt sợi, cốt hạt – chịu lực) và vật liệu nền (nền nhựa polymer, kim loại, gốm – liên kết)." },
+            { icon: "🐑", term: "Tơ tự nhiên", def: "Tơ có sẵn trong tự nhiên như sợi bông (thành phần chính cellulose), len lông cừu/dê (protein, giữ nhiệt tốt) và tơ tằm (chuỗi protein do sâu tằm tiết ra, bóng, mềm, thoáng khí)." },
+            { icon: "🧵", term: "Tơ tổng hợp", def: "Tơ chế tạo từ các polymer tổng hợp: tơ nylon-6,6 (trùng ngưng, thuộc loại polyamide), tơ capron (trùng hợp mở vòng ε-caprolactam), tơ nitron / olon (trùng hợp acrylonitrile CH₂=CH–CN)." },
+            { icon: "🌿", term: "Tơ bán tổng hợp", def: "Tơ chế biến từ các polymer tự nhiên (như cellulose) bằng phương pháp hóa học, gồm tơ visco và tơ cellulose acetate ([C₆H₇O₂(OH)(OOCCH₃)₂]ₙ và [C₆H₇O₂(OOCCH₃)₃]ₙ)." },
+            { icon: "🛞", term: "Cao su & Lưu hóa", def: "Cao su là vật liệu polymer có tính đàn hồi. Cao su tự nhiên (từ mủ cây Hevea brasiliensis) gồm mắt xích isoprene dạng cis. Lưu hóa cao su bằng lưu huỳnh tạo cầu nối disulfide (–S–S–) mạng không gian." },
+            { icon: "🏎️", term: "Cao su buna-S / buna-N", def: "Cao su buna-S (SBR, phổ biến nhất ~2/3 làm lốp xe) đồng trùng hợp buta-1,3-diene và styrene (tỉ lệ ~3:1). Cao su buna-N đồng trùng hợp buta-1,3-diene và acrylonitrile (làm găng tay nitrile, chống dầu)." },
+            { icon: "🧴", term: "Keo dán tổng hợp", def: "Vật liệu kết dính bề mặt 2 vật rắn không làm biến đổi bản chất vật liệu. Gồm nhựa vá săm, keo dán epoxy (2 nhóm epoxy + chất đóng rắn amine tạo mạng không gian) và keo poly(urea-formaldehyde) (trùng ngưng)." }
+        ];
+
+        /* =====================================================================
+           2. NGÂN HÀNG ĐỀ LUYỆN TẬP CHUẨN ĐỀ THI TỐT NGHIỆP THPT 2025 (28 CÂU)
+              (Dùng 100% ký tự chỉ số Unicode để highlight thuần text an toàn 100%)
+           ===================================================================== */
+        const quizData = {
+            1: [
+                {
+                    q: "Tính chất đặc trưng nhất của chất dẻo (SGK tr.56) là gì?",
+                    keywords: ["Tính chất đặc trưng", "chất dẻo"],
+                    choices: ["Biến dạng khi chịu tác dụng của nhiệt, áp lực và vẫn giữ được biến dạng đó khi thôi tác dụng.", "Biến dạng khi chịu lực bên ngoài và lập tức trở lại hình dạng ban đầu khi thôi tác dụng.", "Tan hoàn toàn trong nước lạnh tạo dung dịch trong suốt.", "Dẫn điện rất tốt tương đương kim loại đồng."],
+                    optionKeywords: ["giữ được biến dạng đó khi thôi tác dụng", "trở lại hình dạng ban đầu", "Tan hoàn toàn trong nước", "Dẫn điện rất tốt"],
+                    answer: "A",
+                    explain: "SGK tr.56: Tính dẻo là tính bị biến dạng khi chịu tác dụng của nhiệt, áp lực bên ngoài và vẫn giữ được sự biến dạng đó khi thôi tác dụng."
+                },
+                {
+                    q: "Trong các polymer dùng làm chất dẻo sau đây (Câu 1 SGK tr.58): PE, PP, PVC, poly(phenol formaldehyde) (PPF), chất nào được điều chế bằng phản ứng trùng ngưng?",
+                    keywords: ["chất dẻo", "phản ứng trùng ngưng"],
+                    choices: ["PE.", "PP.", "PVC.", "Poly(phenol formaldehyde) (PPF)."],
+                    optionKeywords: ["PE", "PP", "PVC", "Poly(phenol formaldehyde) (PPF)"],
+                    answer: "D",
+                    explain: "PE, PP, PVC điều chế bằng trùng hợp; PPF điều chế bằng phản ứng trùng ngưng phenol với formaldehyde (xúc tác acid, tách H₂O)."
+                },
+                {
+                    q: "Chất dẻo nào sau đây được dùng để sản xuất thủy tinh hữu cơ làm kính máy bay, kính xây dựng, kính bảo hiểm, bể cá (bảng SGK tr.57)?",
+                    keywords: ["thủy tinh hữu cơ", "kính máy bay"],
+                    choices: ["Polyethylene (PE).", "Polystyrene (PS).", "Poly(methyl methacrylate) (PMMA).", "Poly(vinyl chloride) (PVC)."],
+                    optionKeywords: ["Polyethylene (PE)", "Polystyrene (PS)", "Poly(methyl methacrylate) (PMMA)", "Poly(vinyl chloride) (PVC)"],
+                    answer: "C",
+                    explain: "Poly(methyl methacrylate) (PMMA) trong suốt, chịu va đập tốt nên được dùng làm thủy tinh hữu cơ."
+                },
+                {
+                    q: "(Câu 2 SGK tr.58) Poly(vinyl chloride) (PVC) được sử dụng phổ biến để làm vỏ bọc dây điện dựa trên tính chất đặc trưng nào sau đây?",
+                    keywords: ["PVC", "vỏ bọc dây điện", "tính chất đặc trưng"],
+                    choices: ["Tính dẫn điện tốt.", "Tính cách điện tốt.", "Tính đàn hồi rất cao.", "Dễ tan trong nước."],
+                    optionKeywords: ["dẫn điện tốt", "cách điện tốt", "đàn hồi rất cao", "Dễ tan"],
+                    answer: "B",
+                    explain: "PVC có tính cách điện tốt, bền, không thấm nước nên rất thích hợp làm vỏ bọc dây điện, vỏ cáp điện."
+                },
+                {
+                    q: "Theo số liệu Chương trình Môi trường Liên Hợp Quốc (UNEP 2022, SGK tr.57), sản lượng nhựa toàn cầu khoảng 400 triệu tấn/năm nhưng tỉ lệ rác thải nhựa được tái chế chỉ ở mức nào?",
+                    keywords: ["UNEP 2022", "tỉ lệ rác thải nhựa được tái chế"],
+                    choices: ["Dưới 10%.", "Khoảng 50%.", "Khoảng 75%.", "Trên 90%."],
+                    optionKeywords: ["Dưới 10%", "Khoảng 50%", "Khoảng 75%", "Trên 90%"],
+                    answer: "A",
+                    explain: "SGK tr.57: Bình quân ~50 kg nhựa/người/năm nhưng chỉ dưới 10% được tái chế, phần còn lại bị đốt cháy, chôn lấp hoặc thải ra môi trường."
+                },
+                {
+                    q: "Vật liệu composite thường bao gồm hai thành phần chính nào sau đây (SGK tr.58)?",
+                    keywords: ["Vật liệu composite", "hai thành phần chính"],
+                    choices: ["Vật liệu cốt và vật liệu nền.", "Chất hóa dẻo và chất tạo màu.", "Tơ tự nhiên và tơ tổng hợp.", "Cao su tự nhiên và lưu huỳnh."],
+                    optionKeywords: ["Vật liệu cốt và vật liệu nền", "Chất hóa dẻo", "Tơ tự nhiên", "lưu huỳnh"],
+                    answer: "A",
+                    explain: "Vật liệu composite gồm vật liệu cốt (đảm bảo đặc tính cơ học: cốt sợi, cốt hạt) và vật liệu nền (liên kết các thành phần cốt)."
+                },
+                {
+                    q: "(Câu 3 SGK tr.58) Một loại vật liệu composite dùng làm vỏ tàu thuyền được chế tạo từ sợi thủy tinh và nhựa polyester. Thành phần nào đóng vai trò là vật liệu cốt?",
+                    keywords: ["vỏ tàu thuyền", "sợi thủy tinh", "nhựa polyester", "vật liệu cốt"],
+                    choices: ["Nhựa polyester.", "Sợi thủy tinh.", "Cả hai đều là vật liệu nền.", "Không có vật liệu cốt."],
+                    optionKeywords: ["Nhựa polyester", "Sợi thủy tinh", "vật liệu nền", "Không có"],
+                    answer: "B",
+                    explain: "Trong composite làm vỏ tàu thuyền, sợi thủy tinh là vật liệu cốt (cốt sợi), còn nhựa polyester là vật liệu nền (nền hữu cơ)."
+                },
+                {
+                    q: "Theo sơ đồ phân loại tơ (Hình 13.2, SGK tr.59), cặp tơ nào sau đây đều thuộc loại tơ tự nhiên có bản chất protein?",
+                    keywords: ["tơ tự nhiên", "bản chất protein"],
+                    choices: ["Sợi bông và tơ visco.", "Len và tơ tằm.", "Tơ nylon-6,6 và tơ capron.", "Tơ nitron và tơ cellulose acetate."],
+                    optionKeywords: ["Sợi bông và tơ visco", "Len và tơ tằm", "nylon-6,6 và tơ capron", "nitron"],
+                    answer: "B",
+                    explain: "Len (lông cừu, dê) và tơ tằm đều là tơ tự nhiên có thành phần chính là protein; sợi bông có thành phần chính là cellulose."
+                },
+                {
+                    q: "Cặp tơ nào sau đây đều thuộc loại tơ bán tổng hợp (chế biến từ polymer tự nhiên cellulose bằng phương pháp hóa học)?",
+                    keywords: ["tơ bán tổng hợp"],
+                    choices: ["Tơ visco và tơ cellulose acetate.", "Tơ nylon-6,6 và tơ nitron.", "Sợi bông và len lông cừu.", "Tơ capron và tơ tằm."],
+                    optionKeywords: ["Tơ visco và tơ cellulose acetate", "nylon-6,6 và tơ nitron", "Sợi bông và len", "capron và tơ tằm"],
+                    answer: "A",
+                    explain: "Hình 13.2 (SGK tr.59): Tơ bán tổng hợp tiêu biểu gồm tơ visco và tơ cellulose acetate."
+                },
+                {
+                    q: "Tơ nitron (hay tơ olon, giữ nhiệt tốt dùng dệt vải may quần áo ấm) được tổng hợp bằng phản ứng trùng hợp monomer nào sau đây?",
+                    keywords: ["Tơ nitron", "monomer"],
+                    choices: ["Vinyl chloride (CH₂=CH–Cl).", "Acrylonitrile / vinyl cyanide (CH₂=CH–CN).", "ε-caprolactam.", "Adipic acid và hexamethylenediamine."],
+                    optionKeywords: ["Vinyl chloride", "Acrylonitrile / vinyl cyanide (CH₂=CH–CN)", "ε-caprolactam", "Adipic acid"],
+                    answer: "B",
+                    explain: "SGK tr.60: Tơ nitron được tổng hợp bằng trùng hợp vinyl cyanide (acrylonitrile, CH₂=CH–CN) tạo polyacrylonitrile."
+                },
+                {
+                    q: "Tơ nào sau đây thuộc loại tơ polyamide được tổng hợp bằng phản ứng trùng hợp mở vòng ε-caprolactam?",
+                    keywords: ["tơ polyamide", "trùng hợp mở vòng ε-caprolactam"],
+                    choices: ["Tơ nylon-6,6.", "Tơ capron.", "Tơ nitron.", "Tơ visco."],
+                    optionKeywords: ["nylon-6,6", "Tơ capron", "Tơ nitron", "Tơ visco"],
+                    answer: "B",
+                    explain: "SGK tr.60: Tơ capron được tổng hợp từ phản ứng trùng hợp mở vòng ε-caprolactam (t°)."
+                },
+                {
+                    q: "Đặc điểm cấu tạo của cao su tự nhiên (lấy từ mủ cây Hevea brasiliensis, SGK tr.61) là gì?",
+                    keywords: ["cấu tạo của cao su tự nhiên"],
+                    choices: ["Polymer chứa các mắt xích isoprene, các liên kết đôi đều ở dạng cis.", "Polymer chứa các mắt xích isoprene, các liên kết đôi đều ở dạng trans.", "Polymer chỉ chứa toàn liên kết đơn C–C mạch không nhánh.", "Polymer chứa các nhóm ester –COOCH₃ đính trên nhánh."],
+                    optionKeywords: ["mắt xích isoprene, các liên kết đôi đều ở dạng cis", "dạng trans", "toàn liên kết đơn", "nhóm ester"],
+                    answer: "A",
+                    explain: "SGK tr.61: Cao su tự nhiên là polymer chứa các mắt xích isoprene, tất cả liên kết đôi trong mạch đều ở cấu hình cis."
+                },
+                {
+                    q: "Khi cho cao su tác dụng với lưu huỳnh (lưu hóa cao su), cấu trúc và tính chất của cao su thay đổi như thế nào?",
+                    keywords: ["lưu hóa cao su", "cấu trúc và tính chất"],
+                    choices: ["Tạo cầu nối disulfide (–S–S–) mạng lưới không gian, tính chất lí hóa nổi trội hơn hẳn.", "Cắt đứt mạch polymer thành các monomer lỏng dễ bay hơi.", "Làm cao su tan hoàn toàn trong nước và ethanol.", "Biến cao su thành vật liệu mất hoàn toàn tính đàn hồi."],
+                    optionKeywords: ["cầu nối disulfide (–S–S–) mạng lưới không gian", "Cắt đứt mạch", "tan hoàn toàn trong nước", "mất hoàn toàn tính đàn hồi"],
+                    answer: "A",
+                    explain: "Cao su sau khi lưu hóa có các cầu nối disulfide (–S–S–) tạo mạng lưới không gian nên bền, chịu nhiệt, chịu mài mòn và đàn hồi tốt hơn hẳn."
+                },
+                {
+                    q: "Cao su tổng hợp phổ biến nhất hiện nay là cao su buna-S (SBR, ~2/3 dùng sản xuất lốp xe) được điều chế bằng phản ứng đồng trùng hợp cặp monomer nào?",
+                    keywords: ["cao su buna-S", "đồng trùng hợp"],
+                    choices: ["Buta-1,3-diene và styrene.", "Buta-1,3-diene và acrylonitrile.", "Isoprene và lưu huỳnh.", "Chloroprene và ethylene."],
+                    optionKeywords: ["Buta-1,3-diene và styrene", "acrylonitrile", "Isoprene và lưu huỳnh", "Chloroprene"],
+                    answer: "A",
+                    explain: "SGK tr.62: Đồng trùng hợp buta-1,3-diene với styrene (C₆H₅CH=CH₂) thu được cao su buna-S."
+                },
+                {
+                    q: "Monomer dùng để tổng hợp cao su chloroprene có công thức cấu tạo là gì?",
+                    keywords: ["cao su chloroprene", "Monomer"],
+                    choices: ["CH₂=CH–CH=CH₂.", "CH₂=C(CH₃)–CH=CH₂.", "CH₂=C(Cl)–CH=CH₂.", "CH₂=CH–Cl."],
+                    optionKeywords: ["CH₂=CH–CH=CH₂", "CH₂=C(CH₃)–CH=CH₂", "CH₂=C(Cl)–CH=CH₂", "CH₂=CH–Cl"],
+                    answer: "C",
+                    explain: "SGK tr.62: Trùng hợp chloroprene (CH₂=C(Cl)–CH=CH₂) có mặt xúc tác thu được cao su chloroprene."
+                },
+                {
+                    q: "Bản chất kết dính của keo dán đối với hai vật liệu rắn (SGK tr.63) là gì?",
+                    keywords: ["Bản chất kết dính", "keo dán"],
+                    choices: ["Tạo ra lớp màng mỏng bám chắc vào hai mảnh vật liệu mà không làm biến đổi bản chất của chúng.", "Hòa tan hoàn toàn hai mảnh vật liệu rồi nung chảy trộn lẫn vào nhau.", "Phản ứng hóa học phá hủy hoàn toàn bề mặt hai vật liệu rắn.", "Tạo ra dòng điện một chiều hút hai vật liệu lại gần nhau."],
+                    optionKeywords: ["lớp màng mỏng bám chắc vào hai mảnh vật liệu mà không làm biến đổi bản chất", "nung chảy trộn lẫn", "phá hủy hoàn toàn", "dòng điện một chiều"],
+                    answer: "A",
+                    explain: "Keo dán kết dính bề mặt hai vật liệu rắn bằng cách tạo lớp màng mỏng bám chắc mà không làm biến đổi bản chất vật liệu được kết dính."
+                },
+                {
+                    q: "Nhựa vá săm (Hình 13.4, SGK tr.63) là dung dịch dạng keo của chất nào hòa tan trong các dung môi hữu cơ như xăng, toluene, xylene?",
+                    keywords: ["Nhựa vá săm", "dung môi hữu cơ"],
+                    choices: ["Cao su.", "Tinh bột.", "Poly(vinyl chloride).", "Tơ nylon-6,6."],
+                    optionKeywords: ["Cao su", "Tinh bột", "Poly(vinyl chloride)", "nylon-6,6"],
+                    answer: "A",
+                    explain: "SGK tr.63: Nhựa vá săm là dung dịch dạng keo của cao su được hòa tan trong các dung môi hữu cơ như xăng, toluene, xylene,..."
+                },
+                {
+                    q: "Keo dán epoxy (Hình 13.5, SGK tr.63) gồm hai thành phần: thành phần chính là hợp chất hữu cơ chứa hai nhóm epoxy ở hai đầu, thành phần thứ hai (chất đóng rắn) thường là loại hợp chất nào?",
+                    keywords: ["Keo dán epoxy", "chất đóng rắn"],
+                    choices: ["Amine (như H₂NCH₂CH₂NHCH₂CH₂NH₂).", "Alkane (như hexane).", "Nước cất tinh khiết.", "Sodium chloride (NaCl)."],
+                    optionKeywords: ["Amine (như H₂NCH₂CH₂NHCH₂CH₂NH₂)", "Alkane", "Nước cất", "Sodium chloride"],
+                    answer: "A",
+                    explain: "Trong keo dán epoxy, chất đóng rắn thường là các amine; nhóm amine phản ứng với nhóm epoxy tạo polymer mạng không gian gắn kết chắc chắn."
+                }
+            ],
+            2: [
+                {
+                    q: "Xét phần I – Chất dẻo và vấn đề ô nhiễm rác thải nhựa (SGK tr.56 – 58): PE, PP, PVC, PS, PMMA, PPF và 5 biện pháp giảm thiểu rác thải nhựa (Hình 13.1).",
+                    keywords: ["Chất dẻo", "ô nhiễm rác thải nhựa", "PMMA", "PPF"],
+                    statements: [
+                        { id: "a", text: "a) PE, PP, PVC, PS và poly(methyl methacrylate) (PMMA) đều được tổng hợp bằng phương pháp trùng hợp, còn PPF điều chế bằng phương pháp trùng ngưng.", kw: ["trùng hợp", "PPF điều chế bằng phương pháp trùng ngưng"], answer: true, explain: "Đúng theo mục I.2 và Câu 1 (SGK tr.56–58)." },
+                        { id: "b", text: "b) Poly(methyl methacrylate) (PMMA) được ứng dụng rộng rãi để sản xuất thủy tinh hữu cơ làm kính máy bay, kính bảo hiểm, bể cá.", kw: ["thủy tinh hữu cơ", "kính máy bay"], answer: true, explain: "Đúng theo bảng ứng dụng chất dẻo (SGK tr.57)." },
+                        { id: "c", text: "c) Đốt rác thải nhựa ngoài trời là giải pháp thân thiện với môi trường giúp tiêu hủy nhanh nhựa mà không sinh khí độc.", kw: ["thân thiện với môi trường", "không sinh khí độc"], answer: false, explain: "Sai. Đốt nhựa tạo ra nhiều khí độc hại và làm tăng lượng khí gây hiệu ứng nhà kính." },
+                        { id: "d", text: "d) Tái chế đồ nhựa, hạn chế túi nylon, mang túi riêng khi mua sắm, dùng vật liệu phân hủy sinh học và phân loại rác tại nguồn là 5 biện pháp giảm rác thải nhựa.", kw: ["5 biện pháp giảm rác thải nhựa"], answer: true, explain: "Đúng theo Hình 13.1 (SGK tr.58)." }
+                    ]
+                },
+                {
+                    q: "Xét phần II – Vật liệu composite và phần III – Tơ (SGK tr.58 – 61): vỏ tàu thuyền sợi thủy tinh/polyester, tơ tự nhiên, tơ tổng hợp và tơ bán tổng hợp.",
+                    keywords: ["Vật liệu composite", "sợi thủy tinh", "tơ bán tổng hợp", "capron"],
+                    statements: [
+                        { id: "a", text: "a) Trong vật liệu composite làm vỏ tàu thuyền từ sợi thủy tinh và nhựa polyester, sợi thủy tinh là vật liệu cốt còn nhựa polyester là vật liệu nền.", kw: ["sợi thủy tinh là vật liệu cốt", "nhựa polyester là vật liệu nền"], answer: true, explain: "Đúng theo Câu 3 (SGK tr.58)." },
+                        { id: "b", text: "b) Tơ visco và tơ cellulose acetate thuộc loại tơ bán tổng hợp được chế biến từ cellulose bằng phương pháp hóa học.", kw: ["tơ bán tổng hợp", "chế biến từ cellulose"], answer: true, explain: "Đúng theo Hình 13.2 và mục III.3c (SGK tr.59–61)." },
+                        { id: "c", text: "c) Tơ capron được điều chế bằng phản ứng trùng hợp mở vòng ε-caprolactam.", kw: ["trùng hợp mở vòng ε-caprolactam"], answer: true, explain: "Đúng theo mục III.3b (SGK tr.60)." },
+                        { id: "d", text: "d) Sợi bông, len lông cừu và tơ tằm đều có thành phần hóa học chính là cellulose.", kw: ["len lông cừu và tơ tằm", "cellulose"], answer: false, explain: "Sai. Chỉ sợi bông có thành phần chính là cellulose; len lông cừu và tơ tằm có thành phần chính là protein." }
+                    ]
+                },
+                {
+                    q: "Xét phần IV – Cao su tự nhiên và cao su tổng hợp (SGK tr.61 – 62): cấu tạo, tính chất của cao su tự nhiên, lưu hóa cao su và cao su buna-S, buna-N.",
+                    keywords: ["Cao su tự nhiên", "lưu hóa", "cao su buna-S"],
+                    statements: [
+                        { id: "a", text: "a) Cao su tự nhiên là polymer chứa các mắt xích isoprene với các liên kết đôi đều ở cấu hình cis.", kw: ["mắt xích isoprene", "cấu hình cis"], answer: true, explain: "Đúng theo mục IV.2a (SGK tr.61)." },
+                        { id: "b", text: "b) Cao su tự nhiên tan tốt trong nước và ethanol nhưng không tan trong xăng và benzene.", kw: ["tan tốt trong nước và ethanol", "không tan trong xăng và benzene"], answer: false, explain: "Sai. Ngược lại: cao su tự nhiên không tan trong nước và ethanol, nhưng tan trong xăng, benzene,..." },
+                        { id: "c", text: "c) Quá trình lưu hóa cao su với lưu huỳnh tạo ra các cầu nối disulfide (–S–S–) hình thành mạng lưới không gian bền vững hơn.", kw: ["cầu nối disulfide (–S–S–)", "mạng lưới không gian"], answer: true, explain: "Đúng theo mục IV.2b (SGK tr.61)." },
+                        { id: "d", text: "d) Cao su buna-S được tổng hợp bằng phản ứng đồng trùng hợp buta-1,3-diene với styrene.", kw: ["đồng trùng hợp buta-1,3-diene với styrene"], answer: true, explain: "Đúng theo mục IV.3b (SGK tr.62)." }
+                    ]
+                },
+                {
+                    q: "Xét phần V – Keo dán tổng hợp (SGK tr.63): khái niệm keo dán, nhựa vá săm, keo dán epoxy và keo dán poly(urea-formaldehyde).",
+                    keywords: ["Keo dán tổng hợp", "nhựa vá săm", "keo dán epoxy", "poly(urea-formaldehyde)"],
+                    statements: [
+                        { id: "a", text: "a) Keo dán có khả năng kết dính bề mặt hai vật liệu rắn với nhau mà không làm biến đổi bản chất của các vật liệu đó.", kw: ["không làm biến đổi bản chất"], answer: true, explain: "Đúng theo định nghĩa SGK tr.63." },
+                        { id: "b", text: "b) Nhựa vá săm là dung dịch dạng keo của cao su hòa tan trong các dung môi hữu cơ như xăng, toluene, xylene.", kw: ["cao su hòa tan trong các dung môi hữu cơ"], answer: true, explain: "Đúng theo mục V.2a (SGK tr.63)." },
+                        { id: "c", text: "c) Keo dán epoxy gồm 2 thành phần: hợp chất chứa 2 nhóm epoxy ở hai đầu và chất đóng rắn (thường là amine) trộn với nhau tạo polymer mạng không gian.", kw: ["2 nhóm epoxy", "chất đóng rắn (thường là amine)", "mạng không gian"], answer: true, explain: "Đúng theo mục V.2b (SGK tr.63)." },
+                        { id: "d", text: "d) Keo dán poly(urea-formaldehyde) được điều chế từ urea và formaldehyde bằng phản ứng trùng hợp không giải phóng nước.", kw: ["phản ứng trùng hợp không giải phóng nước"], answer: false, explain: "Sai. Phản ứng điều chế poly(urea-formaldehyde) từ urea và formaldehyde là phản ứng trùng ngưng có giải phóng nước (+ nH₂O)." }
+                    ]
+                }
+            ],
+            3: [
+                {
+                    q: "Dựa vào bảng dữ liệu phản ứng trùng hợp ở bên trái, trùng hợp 125 kg vinyl chloride (CH₂=CHCl, M = 62,5) với hiệu suất 80% thu được bao nhiêu kg poly(vinyl chloride) (PVC)?",
+                    keywords: ["125 kg vinyl chloride", "hiệu suất 80%", "bao nhiêu kg"],
+                    answer: "100",
+                    tableHTML: `
+                        <table class="data-table">
+                            <thead><tr><th>Thông số sản xuất PVC</th><th>Giá trị</th></tr></thead>
+                            <tbody>
+                                <tr><td>Phương trình trùng hợp</td><td>nCH<sub>2</sub>=CHCl → (–CH<sub>2</sub>–CHCl–)<sub>n</sub></td></tr>
+                                <tr><td>Khối lượng vinyl chloride (M = 62,5)</td><td><strong>125 kg</strong></td></tr>
+                                <tr><td>Hiệu suất phản ứng (H)</td><td><strong>80%</strong></td></tr>
+                            </tbody>
+                        </table>`,
+                    explain: "Phản ứng trùng hợp không tách sản phẩm phụ nên theo bảo toàn khối lượng: m(PVC) = 125 × 80% = <strong>100</strong> kg."
+                },
+                {
+                    q: "Dựa vào số liệu Chương trình Môi trường Liên Hợp Quốc (UNEP 2022, SGK tr.57) ở bảng bên trái, sản lượng nhựa toàn cầu khoảng 400 triệu tấn/năm, trong đó chỉ khoảng 10% được tái chế. Tính lượng rác thải nhựa không được tái chế (triệu tấn/năm)?",
+                    keywords: ["400 triệu tấn/năm", "10% được tái chế", "không được tái chế"],
+                    answer: "360",
+                    tableHTML: `
+                        <table class="data-table">
+                            <thead><tr><th>Chỉ số rác thải nhựa toàn cầu (UNEP 2022)</th><th>Giá trị</th></tr></thead>
+                            <tbody>
+                                <tr><td>Tổng sản lượng nhựa sản xuất hằng năm</td><td><strong>400 triệu tấn/năm</strong></td></tr>
+                                <tr><td>Tỉ lệ nhựa được thu gom tái chế</td><td><strong>~ 10%</strong></td></tr>
+                                <tr><td>Bình quân đầu người hiện nay</td><td>~ 50 kg/người/năm</td></tr>
+                            </tbody>
+                        </table>`,
+                    explain: "Tỉ lệ rác thải nhựa không được tái chế = 100% − 10% = 90%. Khối lượng không được tái chế = 400 × 90% = <strong>360</strong> triệu tấn/năm."
+                },
+                {
+                    q: "Dựa vào bảng thành phần cao su buna-S (SBR, SGK tr.62) ở bên trái với tỉ lệ số mắt xích buta-1,3-diene (C₄H₆) và styrene (C₈H₈) là 3 : 1, tính phần trăm khối lượng nguyên tố carbon (%) trong mẫu cao su buna-S này (làm tròn đến hàng phần mười)?",
+                    keywords: ["tỉ lệ số mắt xích", "3 : 1", "phần trăm khối lượng nguyên tố carbon", "hàng phần mười"],
+                    answer: "90,2",
+                    tableHTML: `
+                        <table class="data-table">
+                            <thead><tr><th>Thành phần mắt xích trong cao su buna-S</th><th>Công thức</th><th>Tỉ lệ số mắt xích</th></tr></thead>
+                            <tbody>
+                                <tr><td>Buta-1,3-diene</td><td>C<sub>4</sub>H<sub>6</sub> (M = 54)</td><td><strong>3</strong></td></tr>
+                                <tr><td>Styrene</td><td>C<sub>8</sub>H<sub>8</sub> (M = 104)</td><td><strong>1</strong></td></tr>
+                            </tbody>
+                        </table>`,
+                    explain: "Xét 1 đoạn mạch gồm 3 mắt xích C₄H₆ và 1 mắt xích C₈H₈ ⇒ Công thức tương đương C₂₀H₂₆ (M = 20×12 + 26×1 = 266).<br>%m(C) = (240 / 266) × 100% = 90,225...% ≈ <strong>90,2</strong>%."
+                },
+                {
+                    q: "Dựa vào dữ liệu mẫu cao su lưu hóa ở bảng bên trái (chứa 2% lưu huỳnh về khối lượng, giả thiết S chỉ tạo cầu nối disulfide –S–S– thay thế 2 nguyên tử H). Trung bình cứ bao nhiêu mắt xích isoprene (C₅H₈) thì có một cầu nối disulfide (làm tròn đến hàng đơn vị)?",
+                    keywords: ["2% lưu huỳnh", "cầu nối disulfide", "bao nhiêu mắt xích isoprene", "hàng đơn vị"],
+                    answer: "46",
+                    tableHTML: `
+                        <table class="data-table">
+                            <thead><tr><th>Thông số mẫu cao su lưu hóa</th><th>Giá trị</th></tr></thead>
+                            <tbody>
+                                <tr><td>Mắt xích isoprene</td><td>C<sub>5</sub>H<sub>8</sub> (M = <strong>68</strong>)</td></tr>
+                                <tr><td>Mỗi cầu nối disulfide (–S–S–)</td><td>Thêm 2 S (<strong>64</strong>), bớt 2 H (<strong>−2</strong>)</td></tr>
+                                <tr><td>Hàm lượng lưu huỳnh (%m<sub>S</sub>)</td><td><strong>2%</strong></td></tr>
+                            </tbody>
+                        </table>`,
+                    explain: "Gọi k là số mắt xích isoprene ứng với 1 cầu nối –S–S–. Khối lượng đoạn mạch = 68k − 2 + 64 = 68k + 62.<br>Ta có: 64 / (68k + 62) = 0,02 ⇒ 68k + 62 = 3200 ⇒ k = 3138 / 68 ≈ 46,15 ≈ <strong>46</strong> mắt xích."
+                },
+                {
+                    q: "Dựa vào bảng dữ liệu phản ứng trùng ngưng tạo keo dán poly(urea-formaldehyde) (SGK tr.63) ở bên trái, đun nóng 60 gam urea với lượng dư formaldehyde đạt hiệu suất 75%. Tính khối lượng (gam) polymer thu được?",
+                    keywords: ["60 gam urea", "hiệu suất 75%", "khối lượng (gam) polymer"],
+                    answer: "54",
+                    tableHTML: `
+                        <table class="data-table">
+                            <thead><tr><th>Thông số tổng hợp keo poly(urea-formaldehyde)</th><th>Giá trị</th></tr></thead>
+                            <tbody>
+                                <tr><td>Phương trình trùng ngưng</td><td>n(NH<sub>2</sub>)<sub>2</sub>CO + nHCHO → (–NH–CO–NH–CH<sub>2</sub>–)<sub>n</sub> + nH<sub>2</sub>O</td></tr>
+                                <tr><td>Khối lượng urea (M = 60)</td><td><strong>60 gam</strong></td></tr>
+                                <tr><td>M mắt xích polymer / Hiệu suất H</td><td><strong>72 amu</strong> / <strong>75%</strong></td></tr>
+                            </tbody>
+                        </table>`,
+                    explain: "n(urea) = 60 / 60 = 1 mol ⇒ số mol mắt xích polymer lí thuyết = 1 mol (M = 72). Với H = 75% ⇒ m(polymer) = 1 × 72 × 75% = <strong>54</strong> gam."
+                },
+                {
+                    q: "Cho dãy 7 polymer ở bảng bên trái: PE, PVC, PS, poly(phenol formaldehyde), cao su buna-S, tơ nitron, tơ nylon-6,6. Có bao nhiêu polymer trong dãy được điều chế bằng phản ứng trùng hợp?",
+                    keywords: ["bao nhiêu polymer", "phản ứng trùng hợp"],
+                    answer: "5",
+                    tableHTML: `
+                        <table class="data-table">
+                            <thead><tr><th>STT</th><th>Tên polymer</th><th>Monomer tương ứng</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td><strong>PE</strong></td><td>CH<sub>2</sub>=CH<sub>2</sub></td></tr>
+                                <tr><td>2</td><td><strong>PVC</strong></td><td>CH<sub>2</sub>=CHCl</td></tr>
+                                <tr><td>3</td><td><strong>PS</strong></td><td>CH<sub>2</sub>=CH–C<sub>6</sub>H<sub>5</sub></td></tr>
+                                <tr><td>4</td><td>Poly(phenol formaldehyde)</td><td>Phenol + formaldehyde</td></tr>
+                                <tr><td>5</td><td><strong>Cao su buna-S</strong></td><td>Buta-1,3-diene + styrene</td></tr>
+                                <tr><td>6</td><td><strong>Tơ nitron</strong></td><td>Acrylonitrile (CH<sub>2</sub>=CH–CN)</td></tr>
+                                <tr><td>7</td><td>Tơ nylon-6,6</td><td>Adipic acid + hexamethylenediamine</td></tr>
+                            </tbody>
+                        </table>`,
+                    explain: "Có <strong>5</strong> polymer điều chế bằng phản ứng trùng hợp: PE, PVC, PS, cao su buna-S và tơ nitron. (PPF và tơ nylon-6,6 điều chế bằng trùng ngưng)."
+                }
+            ]
+        };
+
+        /* =====================================================================
+           3. QUẢN LÝ TRẠNG THÁI, LOCALSTORAGE (H12_B13_Progress) & ÂM THANH
+           ===================================================================== */
+        const STORAGE_KEY = 'H12_B13_Progress';
+        const WHEEL_KEY = 'H12_B13_WheelNames';
+
+        let currentPane = 'pane-home';
+        let currentPart = 1;
+        let currentQuestionIdx = 0;
+        let currentSlideIdx = 0;
+        let isMuted = false;
+        let isProjectorMode = false;
+        let isTeacherMode = false;
+        let uiScale = 1.0;
+
+        let userAnswers = {};
+        try { userAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { userAnswers = {}; }
+
+        function saveProgress() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers)); } catch (e) {}
+            updateHeaderScore();
+        }
+
+        let audioCtx = null;
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const ctx = audioCtx;
+                if (type === 'click') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.connect(g); g.connect(ctx.destination);
+                    o.frequency.setValueAtTime(620, ctx.currentTime);
+                    g.gain.setValueAtTime(0.05, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.05);
+                    o.start(); o.stop(ctx.currentTime + 0.05);
+                } else if (type === 'correct') {
+                    [261.6, 329.6, 392.0, 523.3].forEach((f, i) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'triangle'; o.connect(g); g.connect(ctx.destination);
+                        o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.07);
+                        g.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.07);
+                        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.22);
+                        o.start(ctx.currentTime + i * 0.07); o.stop(ctx.currentTime + i * 0.07 + 0.22);
+                    });
+                } else if (type === 'wrong') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sawtooth'; o.connect(g); g.connect(ctx.destination);
+                    o.frequency.setValueAtTime(160, ctx.currentTime);
+                    g.gain.setValueAtTime(0.07, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.22);
+                    o.start(); o.stop(ctx.currentTime + 0.22);
+                } else if (type === 'tick') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+                    o.frequency.setValueAtTime(840, ctx.currentTime);
+                    g.gain.setValueAtTime(0.06, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.035);
+                    o.start(); o.stop(ctx.currentTime + 0.035);
+                }
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.textContent = msg;
+            box.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('btnSoundToggle');
+            btn.textContent = isMuted ? '🔇' : '🔊';
+            btn.classList.toggle('muted', isMuted);
+            showToast(isMuted ? 'Đã tắt âm thanh' : 'Đã bật âm thanh');
+        }
+
+        /* =====================================================================
+           4. CHẾ ĐỘ MÁY CHIẾU, SIDEBAR & CỠ CHỮ A- / A+
+           ===================================================================== */
+        function applyFontScale(scale) {
+            uiScale = Math.max(0.85, Math.min(1.70, Math.round(scale * 100) / 100));
+            document.documentElement.style.setProperty('--ui-scale', uiScale);
+            document.getElementById('fontScaleReadout').textContent = Math.round(uiScale * 100) + '%';
+        }
+
+        function changeFontScale(delta) { playSound('click'); applyFontScale(uiScale + delta); }
+        function resetFontScale() { playSound('click'); applyFontScale(isProjectorMode ? 1.35 : 1.0); }
+
+        function toggleSidebar(forceState) {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('sidebarOverlay');
+            const willCollapse = (typeof forceState === 'boolean') ? !forceState : !sb.classList.contains('collapsed');
+            sb.classList.toggle('collapsed', willCollapse);
+            if (window.innerWidth <= 900) ov.classList.toggle('show', !willCollapse);
+            else ov.classList.remove('show');
+        }
+
+        function toggleProjectorMode() {
+            playSound('click');
+            isProjectorMode = !isProjectorMode;
+            document.body.classList.toggle('projector-mode', isProjectorMode);
+            const btn = document.getElementById('btnProjector');
+            btn.classList.toggle('active', isProjectorMode);
+            btn.innerHTML = isProjectorMode ? '📽️ Đang trình chiếu (P)' : '📽️ Máy chiếu (P)';
+
+            if (isProjectorMode) {
+                toggleSidebar(false);
+                applyFontScale(1.35);
+                try {
+                    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    }
+                } catch (e) {}
+                showToast('📽️ Đã bật Chế độ Máy chiếu (135%, tương phản cao, ẩn Sidebar)');
+            } else {
+                if (window.innerWidth > 900) toggleSidebar(true);
+                applyFontScale(1.0);
+                try {
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (e) {}
+                showToast('Đã tắt Chế độ Máy chiếu');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            if (e.key === 'p' || e.key === 'P') { e.preventDefault(); toggleProjectorMode(); }
+        });
+
+        /* =====================================================================
+           5. ĐIỀU HƯỚNG 6 KHÔNG GIAN
+           ===================================================================== */
+        function switchPane(paneId, navEl) {
+            playSound('click');
+            document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(paneId).classList.add('active');
+            if (navEl) navEl.classList.add('active');
+            currentPane = paneId;
+
+            if (window.innerWidth <= 900) toggleSidebar(false);
+
+            const submenu = document.getElementById('practiceSubmenu');
+            const headerTitle = document.getElementById('headerPartTitle');
+            const headerProgress = document.getElementById('headerProgress');
+
+            if (paneId === 'pane-practice') {
+                submenu.style.display = 'flex';
+                headerProgress.style.display = 'block';
+                generateQuestionDots();
+                renderPracticeContent();
+            } else {
+                submenu.style.display = 'none';
+                headerProgress.style.display = 'none';
+                if (paneId === 'pane-home') headerTitle.textContent = 'Hóa học 12 - Bài 13: Trang chủ';
+                if (paneId === 'pane-lesson') { headerTitle.textContent = 'Không gian bài học (5 Slide SGK KNTT)'; jumpToSlide(currentSlideIdx); }
+                if (paneId === 'pane-glossary') headerTitle.textContent = 'Hệ thống 8 từ khóa cốt lõi';
+                if (paneId === 'pane-wheel') { headerTitle.textContent = '🎡 Vòng quay may mắn gọi tên'; drawWheel(); }
+                if (paneId === 'pane-dashboard') { headerTitle.textContent = '🏆 Báo cáo kết quả luyện tập'; renderDashboard(); }
+            }
+        }
+
+        /* =====================================================================
+           6. SLIDESHOW, THUYẾT MINH WEB SPEECH API & ĐỒNG HỒ THẢO LUẬN
+           ===================================================================== */
+        function navigateSlide(dir) { playSound('click'); jumpToSlide(Math.max(0, Math.min(4, currentSlideIdx + dir))); }
+
+        function jumpToSlide(idx) {
+            currentSlideIdx = parseInt(idx, 10);
+            document.querySelectorAll('.slide-content').forEach((el, i) => el.classList.toggle('active-slide', i === currentSlideIdx));
+            document.getElementById('slideProgressBar').value = currentSlideIdx;
+            document.getElementById('slideIndexLabel').textContent = `Slide ${currentSlideIdx + 1} / 5`;
+        }
+
+        function toggleAnswerPanel(id) { playSound('click'); document.getElementById(id).classList.toggle('open'); }
+
+        function speakCurrentSlide() {
+            if (!('speechSynthesis' in window)) { showToast('Trình duyệt không hỗ trợ đọc giọng nói.'); return; }
+            const btn = document.getElementById('btnSpeakSlide');
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                btn.textContent = '🔊 Thuyết minh Slide';
+                btn.style.backgroundColor = 'var(--accent-purple)';
+                return;
+            }
+            const activeSlide = document.querySelector('.slide-content.active-slide');
+            if (!activeSlide) return;
+            let text = activeSlide.innerText
+                .replace(/polymer/gi, 'pô li me')
+                .replace(/composite/gi, 'com pô zít')
+                .replace(/isoprene/gi, 'i zô pren')
+                .replace(/disulfide/gi, 'đi sun phai')
+                .replace(/caprolactam/gi, 'ca prô lắc tam')
+                .replace(/acrylonitrile/gi, 'a cri lô ni trin')
+                .replace(/epoxy/gi, 'ê pốc xi')
+                .replace(/→|⇒/g, ' tạo thành ');
+            const utt = new SpeechSynthesisUtterance(text);
+            utt.lang = 'vi-VN';
+            utt.onend = () => { btn.textContent = '🔊 Thuyết minh Slide'; btn.style.backgroundColor = 'var(--accent-purple)'; };
+            btn.textContent = '⏸ Dừng thuyết minh';
+            btn.style.backgroundColor = '#c0392b';
+            window.speechSynthesis.speak(utt);
+        }
+
+        let timerInterval = null, timerSeconds = 120, timerRunning = false;
+        function updateTimerDisplay() {
+            const m = Math.floor(timerSeconds / 60), s = timerSeconds % 60;
+            const el = document.getElementById('slideTimerClock');
+            el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            el.classList.toggle('warning', timerRunning && timerSeconds <= 10);
+        }
+        function setTimerPreset(mins) {
+            playSound('click');
+            clearInterval(timerInterval); timerRunning = false;
+            timerSeconds = mins * 60;
+            document.getElementById('btnStartTimer').textContent = '▶ Bắt đầu';
+            updateTimerDisplay();
+        }
+        function resetTimer() { setTimerPreset(2); }
+        function toggleTimer() {
+            playSound('click');
+            const btn = document.getElementById('btnStartTimer');
+            if (timerRunning) {
+                clearInterval(timerInterval); timerRunning = false;
+                btn.textContent = '▶ Bắt đầu';
+            } else {
+                if (timerSeconds <= 0) timerSeconds = 120;
+                timerRunning = true;
+                btn.textContent = '⏸ Tạm dừng';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                        if (timerSeconds <= 10 && timerSeconds > 0) playSound('tick');
+                    } else {
+                        clearInterval(timerInterval); timerRunning = false;
+                        btn.textContent = '▶ Bắt đầu';
+                        updateTimerDisplay();
+                        playSound('wrong');
+                        openInfoModal('⏱️', 'HẾT THỜI GIAN THẢO LUẬN!', 'Đã hết thời gian thảo luận nhóm. Mời đại diện các nhóm trình bày kết quả!');
+                    }
+                }, 1000);
+            }
+        }
+
+        /* =====================================================================
+           7. PHÒNG TƯƠNG TÁC TRỰC QUAN – 3 TAB MÔ PHỎNG SVG ĐỘNG (SLIDE 5)
+           ===================================================================== */
+        let simCompType = 'fiber';   // 'fiber' | 'particle'
+        let simCompForce = false;
+        let simRubberVulc = false;   // false: chưa lưu hóa, true: đã lưu hóa
+        let simRubberStretch = false;
+
+        const classifyItems = [
+            { name: 'PVC (Poly(vinyl chloride))', ans: 'Chất dẻo', hint: 'Nhựa nhiệt dẻo dùng làm ống nước, vỏ bọc dây điện.' },
+            { name: 'Tơ nitron (olon)', ans: 'Tơ', hint: 'Tơ tổng hợp trùng hợp từ acrylonitrile, giữ nhiệt tốt.' },
+            { name: 'Tơ visco', ans: 'Tơ', hint: 'Tơ bán tổng hợp sản xuất từ nguồn cellulose.' },
+            { name: 'Cao su buna-S (SBR)', ans: 'Cao su', hint: 'Đồng trùng hợp buta-1,3-diene và styrene, ~2/3 làm lốp xe.' },
+            { name: 'Keo dán epoxy', ans: 'Keo dán', hint: 'Gồm 2 thành phần: hợp chất 2 nhóm epoxy + chất đóng rắn amine.' },
+            { name: 'Gỗ nhựa (cốt hạt + nền nhựa)', ans: 'Composite', hint: 'Vật liệu tổ hợp cốt hạt + nền nhựa polymer.' },
+            { name: 'PPF (Poly(phenol formaldehyde))', ans: 'Chất dẻo', hint: 'Chất dẻo điều chế bằng trùng ngưng phenol và formaldehyde.' },
+            { name: 'Tơ tằm', ans: 'Tơ', hint: 'Tơ tự nhiên có cấu trúc chuỗi protein từ kén sâu tằm.' }
+        ];
+        let simClassifyIdx = 0;
+        let simClassifyScore = 0;
+        let simClassifyDone = false;
+
+        function runSim(tabId) {
+            playSound('click');
+            document.querySelectorAll('.btn-sim-option').forEach((b, i) => b.classList.toggle('active', i === tabId - 1));
+            if (tabId === 1) renderSimComposite();
+            if (tabId === 2) renderSimRubber();
+            if (tabId === 3) renderSimClassify();
+        }
+
+        // TAB 1: CẤU TRÚC VẬT LIỆU COMPOSITE & TÁC DỤNG LỰC
+        function renderSimComposite() {
+            const isFiber = simCompType === 'fiber';
+            const bendY = simCompForce ? (isFiber ? 12 : 18) : 0;
+            const forceArrows = simCompForce ? `
+                <g style="animation:pulseGlow 1s infinite;">
+                    <line x1="320" y1="24" x2="320" y2="74" stroke="#ef4444" stroke-width="6"/>
+                    <polygon points="320,86 308,66 332,66" fill="#ef4444"/>
+                    <text x="395" y="54" fill="#fca5a5" font-size="14" font-weight="bold">Lực tác dụng F</text>
+                    <line x1="250" y1="${135 + bendY}" x2="110" y2="${135 + bendY}" stroke="#4ade80" stroke-width="3.5" stroke-dasharray="6 4"/>
+                    <line x1="390" y1="${135 + bendY}" x2="530" y2="${135 + bendY}" stroke="#4ade80" stroke-width="3.5" stroke-dasharray="6 4"/>
+                    <text x="320" y="232" fill="#4ade80" font-size="14" text-anchor="middle" font-weight="bold">✅ Lực phân tán đều dọc theo vật liệu cốt → KHÔNG GÃY!</text>
+                </g>` : `<text x="320" y="232" fill="#cbd5e1" font-size="14" text-anchor="middle">Bấm "Tác dụng lực" để quan sát cách vật liệu cốt phân tán lực giúp composite siêu bền!</text>`;
+
+            const coreSVG = isFiber
+                ? [108, 128, 148, 168].map(y => `<path d="M 95,${y} Q 320,${y + bendY} 545,${y}" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>`).join('')
+                : [120, 170, 220, 270, 320, 370, 420, 470, 520].map((x, idx) =>
+                    `<circle cx="${x}" cy="${(idx % 2 === 0 ? 120 : 156) + (simCompForce ? Math.round(bendY * 0.6) : 0)}" r="10" fill="#fb923c" stroke="#fde047" stroke-width="2"/>`
+                  ).join('');
+
+            document.getElementById('simVisual').innerHTML = `
+                <svg width="100%" height="248" viewBox="0 0 640 248">
+                    <text x="320" y="20" fill="#fde047" font-size="15" text-anchor="middle" font-weight="bold">
+                        ${isFiber ? 'Composite cốt sợi: Sợi thủy tinh (vàng) + Nền nhựa polyester (xanh)' : 'Composite cốt hạt: Hạt gia cường (cam) + Nền nhựa polymer (xanh)'}
+                    </text>
+                    <!-- Khối nền nhựa polymer -->
+                    <path d="M 85,90 Q 320,${90 + bendY} 555,90 L 555,186 Q 320,${186 + bendY} 85,186 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5"/>
+                    ${coreSVG}
+                    ${forceArrows}
+                </svg>`;
+            document.getElementById('simActionBar').innerHTML = `
+                <button type="button" class="btn-sim-step ${isFiber ? 'active-step' : ''}" onclick="playSound('click'); simCompType='fiber'; simCompForce=false; renderSimComposite()">Cốt sợi (Vỏ tàu, máy bay)</button>
+                <button type="button" class="btn-sim-step ${!isFiber ? 'active-step' : ''}" onclick="playSound('click'); simCompType='particle'; simCompForce=false; renderSimComposite()">Cốt hạt (Gỗ nhựa, bê tông nhựa)</button>
+                <button type="button" class="btn-sim-step" style="background:#ef4444;" onclick="playSound('correct'); simCompForce=!simCompForce; renderSimComposite()">${simCompForce ? '🔄 Thôi tác dụng lực' : '⬇️ Tác dụng lực'}</button>`;
+            document.getElementById('simDesc').innerHTML = isFiber
+                ? '<strong>Composite cốt sợi:</strong> Các sợi thủy tinh/carbon chịu lực chính và phân tán ứng suất đều dọc chiều dài sợi, còn nền nhựa polyester liên kết và bảo vệ sợi tạo độ bền vượt trội.'
+                : '<strong>Composite cốt hạt:</strong> Các hạt gia cường phân bố đều trong nền nhựa polymer giúp tăng độ cứng, chịu mài mòn và chống thấm (ứng dụng làm gỗ nhựa, bê tông nhựa).';
+        }
+
+        // TAB 2: MÔ PHỎNG LƯU HÓA CAO SU (CẦU NỐI -S-S-) & KÉO DÃN ĐÀN HỒI
+        function renderSimRubber() {
+            const shift = simRubberStretch ? (simRubberVulc ? 28 : 85) : 0;
+            const chains = [
+                { y: 78, dx: 0 },
+                { y: 138, dx: shift },
+                { y: 198, dx: simRubberVulc ? 0 : shift * 1.4 }
+            ];
+            const bridges = simRubberVulc ? `
+                <g stroke="#ef4444" stroke-width="4.5">
+                    <line x1="${180}" y1="78" x2="${180 + shift}" y2="138"/>
+                    <line x1="${340}" y1="78" x2="${340 + shift}" y2="138"/>
+                    <line x1="${260 + shift}" y1="138" x2="${260}" y2="198"/>
+                    <line x1="${440 + shift}" y1="138" x2="${440}" y2="198"/>
+                </g>
+                <rect x="${156 + shift * 0.5}" y="98" width="48" height="22" rx="5" fill="#ef4444"/><text x="${180 + shift * 0.5}" y="114" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">–S–S–</text>
+                <rect x="${316 + shift * 0.5}" y="98" width="48" height="22" rx="5" fill="#ef4444"/><text x="${340 + shift * 0.5}" y="114" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">–S–S–</text>
+                <rect x="${236 + shift * 0.5}" y="158" width="48" height="22" rx="5" fill="#ef4444"/><text x="${260 + shift * 0.5}" y="174" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">–S–S–</text>
+                <rect x="${416 + shift * 0.5}" y="158" width="48" height="22" rx="5" fill="#ef4444"/><text x="${440 + shift * 0.5}" y="174" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">–S–S–</text>
+            ` : '';
+
+            document.getElementById('simVisual').innerHTML = `
+                <svg width="100%" height="248" viewBox="0 0 640 248">
+                    <text x="320" y="26" fill="${simRubberVulc ? '#4ade80' : '#fde047'}" font-size="16" text-anchor="middle" font-weight="bold">
+                        ${simRubberVulc ? 'CAO SU ĐÃ LƯU HÓA (+ S, t°): Mạng không gian có cầu nối –S–S–' : 'CAO SU CHƯA LƯU HÓA: Các mạch thẳng rời rạc dễ trượt lên nhau'}
+                    </text>
+                    ${chains.map(c => `<path d="M ${50 + c.dx},${c.y} Q ${150 + c.dx},${c.y - 16} ${250 + c.dx},${c.y} T ${450 + c.dx},${c.y} T ${560 + c.dx},${c.y}" fill="none" stroke="${simRubberVulc ? '#38bdf8' : '#cbd5e1'}" stroke-width="5.5" stroke-linecap="round"/>`).join('')}
+                    ${bridges}
+                    <text x="320" y="236" fill="${simRubberStretch ? (simRubberVulc ? '#4ade80' : '#fca5a5') : '#cbd5e1'}" font-size="14" text-anchor="middle" font-weight="bold">
+                        ${simRubberStretch
+                            ? (simRubberVulc ? '✅ Cầu nối –S–S– giữ chặt các mạch → Bật hồi về hình dạng ban đầu (đàn hồi cao)!' : '⚠️ Không có cầu nối → Các mạch bị trượt dài, biến dạng vĩnh viễn!')
+                            : 'Bấm nút "Kéo dãn & Thả" để kiểm tra độ đàn hồi của cao su!'}
+                    </text>
+                </svg>`;
+            document.getElementById('simActionBar').innerHTML = `
+                <button type="button" class="btn-sim-step ${!simRubberVulc ? 'active-step' : ''}" onclick="playSound('click'); simRubberVulc=false; simRubberStretch=false; renderSimRubber()">Cao su chưa lưu hóa</button>
+                <button type="button" class="btn-sim-step ${simRubberVulc ? 'active-step' : ''}" onclick="playSound('click'); simRubberVulc=true; simRubberStretch=false; renderSimRubber()">Cao su đã lưu hóa (+ S, t°)</button>
+                <button type="button" class="btn-sim-step" style="background:#6c5ce7;" onclick="triggerRubberStretch()">↔️ Kéo dãn &amp; Thả</button>`;
+            document.getElementById('simDesc').innerHTML = simRubberVulc
+                ? '<strong>Cao su lưu hóa:</strong> Nhờ các cầu nối disulfide (–S–S–) khóa chặt các mạch polymer thành mạng lưới không gian nên cao su chịu nhiệt, bền cơ học và đàn hồi vượt trội.'
+                : '<strong>Cao su chưa lưu hóa:</strong> Các mạch polymer chưa liên kết ngang nên dễ trượt lên nhau khi kéo mạnh hoặc gặp nhiệt độ cao.';
+        }
+
+        function triggerRubberStretch() {
+            playSound(simRubberVulc ? 'correct' : 'wrong');
+            simRubberStretch = true;
+            renderSimRubber();
+            if (simRubberVulc) {
+                setTimeout(() => {
+                    if (simRubberVulc && simRubberStretch) {
+                        simRubberStretch = false;
+                        renderSimRubber();
+                        showToast('✨ Cao su lưu hóa đã bật hồi đàn hồi về trạng thái ban đầu!');
+                    }
+                }, 1400);
+            }
+        }
+
+        // TAB 3: THỬ THÁCH PHÂN LOẠI NHANH 8 VẬT LIỆU POLYMER
+        function renderSimClassify() {
+            const groups = ['Chất dẻo', 'Composite', 'Tơ', 'Cao su', 'Keo dán'];
+            if (simClassifyDone) {
+                document.getElementById('simVisual').innerHTML = `
+                    <div class="classify-card">
+                        <div style="font-size:3rem;">🏆</div>
+                        <div style="font-size:1.5rem; font-weight:900; color:#4ade80; margin-top:6px;">HOÀN THÀNH THỬ THÁCH PHÂN LOẠI!</div>
+                        <div style="font-size:1.25rem; margin-top:8px;">Bạn phân loại đúng <strong style="color:#fde047;">${simClassifyScore} / ${classifyItems.length}</strong> vật liệu polymer!</div>
+                    </div>`;
+                document.getElementById('simActionBar').innerHTML = `<button type="button" class="btn-sim-step" onclick="simClassifyIdx=0; simClassifyScore=0; simClassifyDone=false; renderSimClassify()">🔄 Chơi lại thử thách</button>`;
+                document.getElementById('simDesc').innerHTML = '<strong>Xuất sắc!</strong> Bạn đã ôn tập nhanh cả 5 nhóm vật liệu polymer trọng tâm của Bài 13.';
+                return;
+            }
+            const item = classifyItems[simClassifyIdx];
+            document.getElementById('simVisual').innerHTML = `
+                <div class="classify-card">
+                    <div style="font-size:0.95rem; color:#93c5fd; font-weight:800;">VẬT LIỆU ${simClassifyIdx + 1} / ${classifyItems.length} &nbsp;|&nbsp; ĐÚNG: ${simClassifyScore}</div>
+                    <div style="font-size:1.65rem; font-weight:900; color:#fde047; margin:14px 0;">${item.name}</div>
+                    <div style="font-size:0.96rem; color:#cbd5e1;">Chọn đúng nhóm vật liệu polymer tương ứng:</div>
+                    <div class="classify-btn-row">
+                        ${groups.map(g => `<button type="button" class="classify-btn" onclick="pickClassifyGroup('${g}')">${g}</button>`).join('')}
+                    </div>
+                </div>`;
+            document.getElementById('simActionBar').innerHTML = `<button type="button" class="btn-sim-step" style="background:#475569;" onclick="simClassifyIdx=0; simClassifyScore=0; simClassifyDone=false; renderSimClassify()">🔄 Đặt lại từ đầu</button>`;
+            document.getElementById('simDesc').innerHTML = '<strong>Gợi ý:</strong> Bấm chọn 1 trong 5 nhóm vật liệu (Chất dẻo / Composite / Tơ / Cao su / Keo dán) để nhận phản hồi ngay lập tức.';
+        }
+
+        function pickClassifyGroup(groupName) {
+            const item = classifyItems[simClassifyIdx];
+            const ok = (groupName === item.ans);
+            if (ok) simClassifyScore++;
+            playSound(ok ? 'correct' : 'wrong');
+            showToast(ok ? `✅ Chính xác! ${item.name} → ${item.ans}` : `❌ Chưa đúng! ${item.name} thuộc nhóm ${item.ans} (${item.hint})`);
+            simClassifyIdx++;
+            if (simClassifyIdx >= classifyItems.length) simClassifyDone = true;
+            renderSimClassify();
+        }
+
+        /* =====================================================================
+           8. KHÔNG GIAN LUYỆN TẬP & TỪ KHÓA SƯ PHẠM (CHUẨN ĐỀ THI 2025)
+           ===================================================================== */
+        function selectPracticePart(partNum) {
+            playSound('click');
+            currentPart = partNum;
+            currentQuestionIdx = 0;
+            document.querySelectorAll('.sub-item').forEach((el, idx) => el.classList.toggle('active', idx === partNum - 1));
+            generateQuestionDots();
+            renderPracticeContent();
+        }
+
+        function generateQuestionDots() {
+            [1, 2, 3].forEach(p => {
+                const box = document.getElementById(`questionDotsPart${p}`);
+                box.style.display = (p === currentPart) ? 'grid' : 'none';
+                if (p !== currentPart) return;
+                box.innerHTML = '';
+                quizData[p].forEach((_, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'dot-btn';
+                    btn.textContent = idx + 1;
+                    if (idx === currentQuestionIdx) btn.classList.add('active');
+                    const ans = userAnswers[`${p}_${idx}`];
+                    if (ans) {
+                        if (p === 2) {
+                            const cnt = Object.keys(ans.choices || {}).length;
+                            if (cnt > 0) {
+                                if (ans.correctCount === 4) btn.classList.add('correct');
+                                else if (ans.correctCount > 0) btn.classList.add('partial');
+                                else btn.classList.add('wrong');
+                            }
+                        } else {
+                            btn.classList.add(ans.isCorrect ? 'correct' : 'wrong');
+                        }
+                    }
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        playSound('click');
+                        currentQuestionIdx = idx;
+                        generateQuestionDots();
+                        renderPracticeContent();
+                        if (window.innerWidth <= 900) toggleSidebar(false);
+                    };
+                    box.appendChild(btn);
+                });
+            });
+        }
+
+        // Highlight văn bản thuần an toàn 100% (createTextNode + <mark>)
+        function renderHighlightedText(el, plainText, phrases, markClass) {
+            el.replaceChildren();
+            const clean = (phrases || []).filter(Boolean).sort((a, b) => b.length - a.length);
+            if (!clean.length) {
+                el.textContent = plainText;
+                return;
+            }
+            const re = new RegExp(clean.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'giu');
+            let last = 0, m;
+            while ((m = re.exec(plainText)) !== null) {
+                if (m.index > last) el.appendChild(document.createTextNode(plainText.slice(last, m.index)));
+                const mk = document.createElement('mark');
+                mk.className = markClass || 'practice-mark';
+                mk.textContent = m[0];
+                el.appendChild(mk);
+                last = m.index + m[0].length;
+            }
+            if (last < plainText.length) el.appendChild(document.createTextNode(plainText.slice(last)));
+        }
+
+        function togglePracticeKeywords() {
+            playSound('click');
+            const btn = document.getElementById('stemToggle');
+            const active = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(active));
+            const q = quizData[currentPart][currentQuestionIdx];
+            renderHighlightedText(document.getElementById('questionText'), q.q, active ? q.keywords : [], 'practice-mark');
+        }
+
+        function renderPracticeContent() {
+            const list = quizData[currentPart];
+            const q = list[currentQuestionIdx];
+            const key = `${currentPart}_${currentQuestionIdx}`;
+            const saved = userAnswers[key];
+
+            const titles = {
+                1: 'Phần I. Trắc nghiệm nhiều lựa chọn (4,50đ)',
+                2: 'Phần II. Trắc nghiệm Đúng / Sai 4 ý (4,00đ)',
+                3: 'Phần III. Trả lời ngắn thực nghiệm (1,50đ)'
+            };
+            document.getElementById('headerPartTitle').textContent = titles[currentPart];
+            document.getElementById('headerProgress').textContent = `Câu ${currentQuestionIdx + 1} / ${list.length}`;
+            document.getElementById('questionBadge').textContent = `Phần ${currentPart === 1 ? 'I' : currentPart === 2 ? 'II' : 'III'} • Câu ${currentQuestionIdx + 1} / ${list.length}`;
+
+            document.getElementById('stemToggle').setAttribute('aria-pressed', 'false');
+            document.getElementById('questionText').textContent = q.q;
+
+            const dataBox = document.getElementById('dataBox');
+            const layout = document.getElementById('practiceLayout');
+            if (currentPart === 3 && q.tableHTML) {
+                dataBox.style.display = 'flex';
+                document.getElementById('dataTableContainer').innerHTML = q.tableHTML;
+                layout.classList.add('has-table');
+            } else {
+                dataBox.style.display = 'none';
+                layout.classList.remove('has-table');
+            }
+
+            document.getElementById('multipleChoiceArea').style.display = currentPart === 1 ? 'grid' : 'none';
+            document.getElementById('trueFalseArea').style.display = currentPart === 2 ? 'flex' : 'none';
+            document.getElementById('shortAnswerArea').style.display = currentPart === 3 ? 'flex' : 'none';
+
+            if (currentPart === 1) {
+                const letters = ['A', 'B', 'C', 'D'];
+                document.querySelectorAll('#multipleChoiceArea .choice-btn').forEach((btn, i) => {
+                    const L = letters[i];
+                    const valEl = btn.querySelector('.choice-val');
+                    btn.classList.remove('selected', 'revealed-correct', 'revealed-wrong');
+                    if (saved) {
+                        const isAns = (L === q.answer);
+                        if (isAns) btn.classList.add('revealed-correct');
+                        if (saved.userAnswer === L && !isAns) btn.classList.add('revealed-wrong');
+                        if (saved.userAnswer === L) btn.classList.add('selected');
+                        const kw = q.optionKeywords && q.optionKeywords[i] ? [q.optionKeywords[i]] : [];
+                        renderHighlightedText(valEl, q.choices[i], kw, isAns ? 'practice-mark-ok' : 'practice-mark-err');
+                    } else {
+                        valEl.textContent = q.choices[i];
+                    }
+                });
+            } else if (currentPart === 2) {
+                const container = document.getElementById('tfStatementsContainer');
+                container.innerHTML = '';
+                const picks = (saved && saved.choices) ? saved.choices : {};
+                q.statements.forEach(st => {
+                    const hasPicked = typeof picks[st.id] === 'boolean';
+                    const chosen = picks[st.id];
+                    const isStCorrect = hasPicked && (chosen === st.answer);
+                    const row = document.createElement('div');
+                    row.className = 'tf-statement-row';
+                    if (hasPicked) row.classList.add(isStCorrect ? 'row-correct' : 'row-wrong');
+
+                    const mainDiv = document.createElement('div');
+                    mainDiv.className = 'tf-statement-main';
+                    const textDiv = document.createElement('div');
+                    textDiv.className = 'tf-statement-text';
+                    if (hasPicked) {
+                        renderHighlightedText(textDiv, st.text, st.kw || [], st.answer ? 'practice-mark-ok' : 'practice-mark-err');
+                    } else {
+                        textDiv.textContent = st.text;
+                    }
+                    mainDiv.appendChild(textDiv);
+
+                    if (hasPicked) {
+                        const expDiv = document.createElement('div');
+                        expDiv.className = 'tf-inline-explain';
+                        expDiv.textContent = `${isStCorrect ? '✅' : '❌'} Đáp án: ${st.answer ? 'ĐÚNG' : 'SAI'}. ${st.explain}`;
+                        mainDiv.appendChild(expDiv);
+                    }
+
+                    const btnPair = document.createElement('div');
+                    btnPair.className = 'tf-btn-pair';
+                    btnPair.innerHTML = `
+                        <button type="button" class="tf-opt-btn ${chosen === true ? 'chosen-true' : ''}" onclick="chooseTFStatement('${st.id}', true)">ĐÚNG</button>
+                        <button type="button" class="tf-opt-btn ${chosen === false ? 'chosen-false' : ''}" onclick="chooseTFStatement('${st.id}', false)">SAI</button>`;
+
+                    row.append(mainDiv, btnPair);
+                    container.appendChild(row);
+                });
+            } else if (currentPart === 3) {
+                document.getElementById('numberAnswer').value = saved ? saved.userAnswer : '';
+            }
+
+            renderFeedbackBox(saved);
+            updateTeacherHint();
+            document.getElementById('btnPrev').disabled = (currentQuestionIdx === 0);
+            document.getElementById('btnNext').disabled = (currentQuestionIdx === list.length - 1);
+        }
+
+        function selectChoice(letter) {
+            const q = quizData[1][currentQuestionIdx];
+            const isCorrect = (letter === q.answer);
+            userAnswers[`1_${currentQuestionIdx}`] = { userAnswer: letter, isCorrect, score: isCorrect ? 0.25 : 0 };
+            playSound(isCorrect ? 'correct' : 'wrong');
+            saveProgress();
+            generateQuestionDots();
+            renderPracticeContent();
+        }
+
+        function chooseTFStatement(stId, val) {
+            const key = `2_${currentQuestionIdx}`;
+            const q = quizData[2][currentQuestionIdx];
+            const prevChoices = (userAnswers[key] && userAnswers[key].choices) ? { ...userAnswers[key].choices } : {};
+            prevChoices[stId] = val;
+
+            let correctCount = 0;
+            q.statements.forEach(st => {
+                if (typeof prevChoices[st.id] === 'boolean' && prevChoices[st.id] === st.answer) correctCount++;
+            });
+            const scoreMap = [0, 0.10, 0.25, 0.50, 1.00];
+            const stObj = q.statements.find(s => s.id === stId);
+            playSound(stObj && val === stObj.answer ? 'correct' : 'wrong');
+
+            userAnswers[key] = {
+                choices: prevChoices,
+                correctCount,
+                score: scoreMap[correctCount],
+                isCorrect: correctCount === 4
+            };
+            saveProgress();
+            generateQuestionDots();
+            renderPracticeContent();
+        }
+
+        function verifyShortAnswer() {
+            const raw = document.getElementById('numberAnswer').value.trim();
+            if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw)) {
+                playSound('wrong');
+                showToast('Hãy nhập một giá trị số hợp lệ (VD: 100 hoặc 90,2)');
+                return;
+            }
+            const q = quizData[3][currentQuestionIdx];
+            const userNum = Number(raw.replace(',', '.'));
+            const ansNum = Number(q.answer.replace(',', '.'));
+            const isCorrect = Math.abs(userNum - ansNum) < 1e-6;
+            userAnswers[`3_${currentQuestionIdx}`] = { userAnswer: raw, isCorrect, score: isCorrect ? 0.25 : 0 };
+            playSound(isCorrect ? 'correct' : 'wrong');
+            saveProgress();
+            generateQuestionDots();
+            renderPracticeContent();
+        }
+
+        function renderFeedbackBox(saved) {
+            const box = document.getElementById('practiceFeedback');
+            if (!saved) { box.hidden = true; return; }
+            const q = quizData[currentPart][currentQuestionIdx];
+            box.hidden = false;
+            box.className = '';
+
+            if (currentPart === 1) {
+                box.classList.add(saved.isCorrect ? 'fb-correct' : 'fb-wrong');
+                box.innerHTML = `<strong>${saved.isCorrect ? '✅ Chính xác (+0,25 điểm)' : '❌ Chưa chính xác (0,00 điểm)'}</strong> — Đáp án đúng: <mark class="practice-mark-ok">${q.answer}</mark><div style="margin-top:6px;">💡 <strong>Lời giải:</strong> ${q.explain}</div>`;
+            } else if (currentPart === 2) {
+                const answeredCnt = Object.keys(saved.choices || {}).length;
+                if (answeredCnt === 0) { box.hidden = true; return; }
+                box.classList.add(saved.correctCount === 4 ? 'fb-correct' : saved.correctCount > 0 ? 'fb-partial' : 'fb-wrong');
+                box.innerHTML = `<strong>📊 Điểm hiện tại của câu này: Đúng ${saved.correctCount}/4 ý (đã chọn ${answeredCnt}/4 ý) ⇒ <mark class="${saved.correctCount === 4 ? 'practice-mark-ok' : 'practice-mark'}">+${saved.score.toFixed(2).replace('.', ',')} điểm</mark></strong>`;
+            } else {
+                box.classList.add(saved.isCorrect ? 'fb-correct' : 'fb-wrong');
+                box.innerHTML = `<strong>${saved.isCorrect ? '✅ Chính xác (+0,25 điểm)' : '❌ Chưa chính xác (0,00 điểm)'}</strong> — Đáp án đúng: <mark class="practice-mark-ok">${q.answer}</mark><div style="margin-top:6px;">💡 <strong>Lời giải từng bước:</strong> ${q.explain}</div>`;
+            }
+        }
+
+        function navigateQuestion(dir) {
+            playSound('click');
+            const next = currentQuestionIdx + dir;
+            if (next >= 0 && next < quizData[currentPart].length) {
+                currentQuestionIdx = next;
+                generateQuestionDots();
+                renderPracticeContent();
+            }
+        }
+
+        function resetCurrentQuestion() {
+            playSound('click');
+            delete userAnswers[`${currentPart}_${currentQuestionIdx}`];
+            saveProgress();
+            generateQuestionDots();
+            renderPracticeContent();
+            showToast('Đã làm mới câu hỏi hiện tại');
+        }
+
+        function readQuestionAudio() {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utt = new SpeechSynthesisUtterance(document.getElementById('questionText').textContent);
+            utt.lang = 'vi-VN';
+            window.speechSynthesis.speak(utt);
+        }
+
+        /* =====================================================================
+           9. TÍNH ĐIỂM THANG 10,00 & BÁO CÁO KẾT QUẢ (DASHBOARD)
+           ===================================================================== */
+        function computeScores() {
+            let p1 = 0, p2 = 0, p3 = 0, solved = 0;
+            Object.keys(userAnswers).forEach(k => {
+                const part = Number(k.split('_')[0]);
+                const ans = userAnswers[k];
+                if (part === 2 && Object.keys(ans.choices || {}).length === 0) return;
+                solved++;
+                const sc = ans.score || 0;
+                if (part === 1) p1 += sc;
+                if (part === 2) p2 += sc;
+                if (part === 3) p3 += sc;
+            });
+            return { p1, p2, p3, total: p1 + p2 + p3, solved };
+        }
+
+        function fmtScore(num) { return num.toFixed(2).replace('.', ','); }
+
+        function updateHeaderScore() {
+            document.getElementById('headerScore').textContent = `Điểm: ${fmtScore(computeScores().total)} / 10`;
+        }
+
+        function renderDashboard() {
+            const s = computeScores();
+            document.getElementById('dashTotalScore').textContent = `${fmtScore(s.total)} / 10`;
+            document.getElementById('dashScoreP1').textContent = `${fmtScore(s.p1)} / 4,50`;
+            document.getElementById('dashScoreP2').textContent = `${fmtScore(s.p2)} / 4,00`;
+            document.getElementById('dashScoreP3').textContent = `${fmtScore(s.p3)} / 1,50`;
+            document.getElementById('statTotalSolved').textContent = `${s.solved} / 28`;
+            const pct = Math.round((s.solved / 28) * 100);
+            document.getElementById('statProgressPct').textContent = `${pct}%`;
+            document.getElementById('statProgressBar').style.width = `${pct}%`;
+
+            [1, 2, 3].forEach(p => {
+                const grid = document.getElementById(`dashGridPart${p}`);
+                grid.innerHTML = '';
+                quizData[p].forEach((_, idx) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'node-btn';
+                    b.textContent = idx + 1;
+                    const ans = userAnswers[`${p}_${idx}`];
+                    if (ans) {
+                        if (p === 2) {
+                            if (Object.keys(ans.choices || {}).length > 0) {
+                                b.classList.add(ans.correctCount === 4 ? 'correct' : ans.correctCount > 0 ? 'partial' : 'wrong');
+                            }
+                        } else {
+                            b.classList.add(ans.isCorrect ? 'correct' : 'wrong');
+                        }
+                    }
+                    b.onclick = () => {
+                        currentPart = p;
+                        currentQuestionIdx = idx;
+                        document.querySelectorAll('.sub-item').forEach((el, i) => el.classList.toggle('active', i === p - 1));
+                        switchPane('pane-practice', document.getElementById('practice-menu-trigger'));
+                    };
+                    grid.appendChild(b);
+                });
+            });
+        }
+
+        /* =====================================================================
+           10. MODALS: GIÁO VIÊN, ĐẶT LẠI, PHÓNG TO BẢNG, THÔNG BÁO
+           ===================================================================== */
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function openInfoModal(emoji, title, htmlBody) {
+            document.getElementById('infoModalEmoji').textContent = emoji;
+            document.getElementById('infoModalTitle').textContent = title;
+            document.getElementById('infoModalBody').innerHTML = htmlBody;
+            document.getElementById('infoModal').classList.add('open');
+        }
+
+        function openTableZoomModal() {
+            playSound('click');
+            const q = quizData[3][currentQuestionIdx];
+            if (!q || !q.tableHTML) return;
+            document.getElementById('zoomedTableHolder').innerHTML = q.tableHTML;
+            document.getElementById('tableZoomModal').classList.add('open');
+        }
+
+        function openTeacherModal() {
+            playSound('click');
+            if (isTeacherMode) { toggleTeacherMode(false); return; }
+            document.getElementById('teacherPinInput').value = '';
+            document.getElementById('teacherPinError').style.display = 'none';
+            document.getElementById('teacherModal').classList.add('open');
+            setTimeout(() => document.getElementById('teacherPinInput').focus(), 80);
+        }
+
+        function confirmTeacherPin() {
+            if (document.getElementById('teacherPinInput').value.trim() === '1234') {
+                closeModal('teacherModal');
+                toggleTeacherMode(true);
+            } else {
+                playSound('wrong');
+                document.getElementById('teacherPinError').style.display = 'block';
+            }
+        }
+
+        function toggleTeacherMode(enable) {
+            isTeacherMode = enable;
+            document.getElementById('teacherBanner').style.display = enable ? 'flex' : 'none';
+            updateTeacherHint();
+            showToast(enable ? '🔓 Đã bật Chế độ Giáo viên' : 'Đã tắt Chế độ Giáo viên');
+        }
+
+        function updateTeacherHint() {
+            const hint = document.getElementById('teacherAnswerHint');
+            if (!hint) return;
+            const q = quizData[currentPart][currentQuestionIdx];
+            hint.textContent = currentPart === 2
+                ? q.statements.map(s => `${s.id}-${s.answer ? 'Đ' : 'S'}`).join(', ')
+                : q.answer;
+        }
+
+        function openResetModal() { playSound('click'); document.getElementById('resetModal').classList.add('open'); }
+
+        function confirmResetPractice() {
+            userAnswers = {};
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            closeModal('resetModal');
+            updateHeaderScore();
+            generateQuestionDots();
+            if (currentPane === 'pane-practice') renderPracticeContent();
+            if (currentPane === 'pane-dashboard') renderDashboard();
+            showToast('🔄 Đã xóa sạch tiến độ và đặt lại toàn bộ bài luyện tập!');
+        }
+
+        /* =====================================================================
+           11. VÒNG QUAY MAY MẮN GỌI TÊN HỌC SINH
+           ===================================================================== */
+        const defaultWheelNames = ["Nguyễn Minh Anh", "Trần Gia Bảo", "Lê Thảo Chi", "Phạm Đức Duy", "Vũ Khánh Hà", "Hoàng Tuấn Kiệt", "Đỗ Bảo Ngọc", "Bùi Minh Quân", "Ngô Phương Thảo", "Phan Quốc Trung"];
+        let wheelNames = [];
+        try {
+            const savedNames = localStorage.getItem(WHEEL_KEY);
+            wheelNames = savedNames ? JSON.parse(savedNames) : [...defaultWheelNames];
+        } catch (e) { wheelNames = [...defaultWheelNames]; }
+
+        let wheelAngle = 0, isSpinning = false;
+        const wheelColors = ["#ff7675", "#fdcb6e", "#00b894", "#0984e3", "#6c5ce7", "#e84393", "#e17055", "#00cec9", "#34495e", "#f39c12"];
+
+        function drawWheel() {
+            const c = document.getElementById('wheelCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d'), w = c.width, cx = w / 2, cy = w / 2, r = w / 2 - 10;
+            ctx.clearRect(0, 0, w, w);
+            if (!wheelNames.length) {
+                ctx.fillStyle = '#334155'; ctx.font = 'bold 20px Segoe UI'; ctx.textAlign = 'center';
+                ctx.fillText('Nhập danh sách học sinh!', cx, cy); return;
+            }
+            const arc = (2 * Math.PI) / wheelNames.length;
+            wheelNames.forEach((name, i) => {
+                const a = wheelAngle + i * arc;
+                ctx.beginPath(); ctx.fillStyle = wheelColors[i % wheelColors.length];
+                ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a, a + arc); ctx.closePath();
+                ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + arc / 2);
+                ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px Segoe UI';
+                ctx.fillText(name.slice(0, 18), r - 18, 6); ctx.restore();
+            });
+        }
+
+        function updateNamesFromInput() {
+            wheelNames = document.getElementById('namesInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+            try { localStorage.setItem(WHEEL_KEY, JSON.stringify(wheelNames)); } catch (e) {}
+            drawWheel();
+        }
+
+        function resetWheelNames() {
+            playSound('click');
+            wheelNames = [...defaultWheelNames];
+            document.getElementById('namesInput').value = wheelNames.join('\n');
+            try { localStorage.setItem(WHEEL_KEY, JSON.stringify(wheelNames)); } catch (e) {}
+            drawWheel();
+        }
+
+        function spinWheel() {
+            if (isSpinning || !wheelNames.length) return;
+            isSpinning = true;
+            const startAngle = wheelAngle;
+            const spinDelta = Math.PI * (8 + Math.random() * 6);
+            const duration = 3800;
+            const t0 = performance.now();
+            let lastSector = -1;
+
+            function frame(now) {
+                const p = Math.min(1, (now - t0) / duration);
+                const ease = 1 - Math.pow(1 - p, 3);
+                wheelAngle = startAngle + spinDelta * ease;
+                const arc = (2 * Math.PI) / wheelNames.length;
+                const sector = Math.floor(((1.5 * Math.PI - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) / arc);
+                if (sector !== lastSector) { lastSector = sector; playSound('tick'); }
+                drawWheel();
+                if (p < 1) requestAnimationFrame(frame);
+                else {
+                    isSpinning = false;
+                    playSound('correct');
+                    const winner = wheelNames[sector % wheelNames.length];
+                    openInfoModal('🎉', 'VÒNG QUAY GỌI TÊN!', `Mời bạn học sinh may mắn trả lời câu hỏi:<br><strong style="font-size:2rem; color:#05c46b; display:block; margin-top:10px;">${winner}</strong>`);
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        /* =====================================================================
+           12. KHỞI TẠO KHI TẢI TRANG
+           ===================================================================== */
+        window.onload = function () {
+            document.getElementById('glossaryGrid').innerHTML = glossaryCards.map(c => `
+                <div class="keyword-card" onclick="playSound('click'); this.classList.toggle('flipped')">
+                    <div class="keyword-inner">
+                        <div class="keyword-front">
+                            <span class="keyword-symbol">${c.icon}</span>
+                            <h3>${c.term}</h3>
+                            <p class="keyword-hint">Chạm để lật xem định nghĩa</p>
+                        </div>
+                        <div class="keyword-back">
+                            <h3>${c.term}</h3>
+                            <p>${c.def}</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+
+            document.getElementById('namesInput').value = wheelNames.join('\n');
+            drawWheel();
+            updateTimerDisplay();
+            updateHeaderScore();
+            runSim(1);
+            generateQuestionDots();
+            if (window.innerWidth <= 900) toggleSidebar(false);
+        };
+    </script>
+</body>
+</html>
